@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="945" height="708" viewBox="0 0 945 708">
+  <defs>
+    <filter id="shadow" x="-20%" y="-40%" width="140%" height="180%">
+      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#000" flood-opacity=".35"/>
+    </filter>
+    <g id="leaf-mark" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M128 202V82m0 76-49-35m49 7 48-36M128 111 99 84m29 49 31 31"
+            stroke="#e6fff0" stroke-width="12"/>
+      <path d="M63 125c1-25 22-39 47-32-1 24-19 41-47 32Zm83-35c1-25 22-39 47-32-1 24-19 41-47 32Zm-16 45c-3-25 14-43 40-42 2 24-14 42-40 42ZM81 191c-1-24 17-40 43-37 0 23-17 39-43 37Zm95-7c-25 6-45-8-48-33 24-6 44 7 48 33Z"
+            fill="#66c994" stroke="none"/>
+      <circle cx="128" cy="202" r="8" fill="#e6fff0" stroke="none"/>
+    </g>
+    <path id="star" d="m24 3 6.5 13.2 14.6 2.1-10.6 10.3L37 43.2 24 36.4 11 43.2l2.5-14.6L3 18.3l14.6-2.1Z"/>
+  </defs>
+
+  <rect width="945" height="708" fill="#ff9800"/>
+  <circle cx="472.5" cy="354" r="388" fill="none" stroke="#ffd07a" stroke-width="32" opacity=".84"/>
+  <circle cx="472.5" cy="354" r="252" fill="none" stroke="#ffe0a0" stroke-width="24" opacity=".78"/>
+  <circle cx="472.5" cy="354" r="166" fill="#ffb21b"/>
+
+  <g opacity=".34">
+    <use href="#leaf-mark" transform="translate(42 22) scale(.52)"/>
+    <use href="#leaf-mark" transform="translate(344 0) scale(.52)"/>
+    <use href="#leaf-mark" transform="translate(646 22) scale(.52)"/>
+    <use href="#leaf-mark" transform="translate(42 456) scale(.52)"/>
+    <use href="#leaf-mark" transform="translate(344 478) scale(.52)"/>
+    <use href="#leaf-mark" transform="translate(646 456) scale(.52)"/>
+  </g>
+
+  <g fill="#ffd54f" opacity=".7">
+    <use href="#star" transform="translate(242 34) scale(1.1)"/>
+    <use href="#star" transform="translate(674 34) scale(1.1)"/>
+    <use href="#star" transform="translate(66 260) scale(.86)"/>
+    <use href="#star" transform="translate(813 260) scale(.86)"/>
+    <use href="#star" transform="translate(242 570) scale(1.1)"/>
+    <use href="#star" transform="translate(674 570) scale(1.1)"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="270" y="291" width="405" height="126" rx="26" fill="#fff"/>
+    <rect x="290" y="307" width="365" height="94" rx="20" fill="#fff" stroke="#dedede" stroke-width="3"/>
+  </g>
+  <path d="m355 326 9 18 20 3-14.5 14 3.5 20-18-9.5-18 9.5 3.5-20-14.5-14 20-3Z" fill="#facc32"/>
+  <text x="476" y="369" fill="#111" font-family="Arial, sans-serif" font-size="41" font-weight="600" text-anchor="middle">Starred</text>
+  <path d="m542 372 55 61-31-2-12 27-12-86Z" fill="#fff" stroke="#111" stroke-linejoin="round" stroke-width="9"/>
+</svg>

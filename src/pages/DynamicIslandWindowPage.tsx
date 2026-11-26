@@ -1,0 +1,305 @@
+/**
+ * 桌面灵动岛窗口页面（Tauri 窗口 label=dynamic-island，路由 /dynamic-island）
+ *
+ * 这个窗口只是「纯渲染器」：灵动岛的状态真源（提示队列、自动关闭计时、持久基线）
+ * 全部留在主窗口的 dynamic-island store 里，本页面只做三件事：
+ *   1. 接收主窗口推来的快照 island:snapshot → 交给同一套 DynamicIslandHost 渲染动画；
+ *   2. 把悬停 / 点击以 island:cmd 回传主窗口执行；
+ *   3. 常驻置顶 + 空闲鼠标穿透：光标不在岛体上时整窗穿透，避免在屏幕顶部中央
+ *      挡出一条永远点不到的区域。
+ *
+ * 已知视觉差异：透明桌面窗口里 CSS backdrop-filter 只能采样本 WebView 表面（背后是
+ * 桌面），拿不到真实折射/模糊，因此岛体使用不透明胶囊底色，见 dynamic-island.tsx 的
+ * islandGlass 判定。
+ */
+import { useEffect, useRef } from "react";
+import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { invoke } from "@tauri-apps/api/core";
+import { availableMonitors, getCurrentWindow, PhysicalPosition, primaryMonitor } from "@tauri-apps/api/window";
+import {
+  applyRemoteSnapshot,
+  clearRemoteSnapshot,
+  notifyIslandIdle,
+  ISLAND_HOST_DOM_ID,
+  type RemoteIslandSnapshot,
+} from "@/components/ui/dynamic-island";
+import { DynamicIslandHost } from "@/components/ui/dynamic-island";
+
+/** 必须与 Rust 侧 island_window.rs 的 inner_size 保持一致（逻辑像素） */
+const WINDOW_LOGICAL_W = 348;
+const WINDOW_LOGICAL_H = 176;
+/** 光标进入岛体的判定边距（CSS px），离开时用它 + EXIT_EXTRA 形成回差，避免抖动 */
+const HIT_MARGIN = 14;
+const HIT_EXIT_EXTRA = 18;
+
+export default function DynamicIslandWindowPage() {
+  // 是否有内容正在显示（无内容时永远穿透，不必询问光标）
+  const hasContentRef = useRef(false);
+  // 当前穿透状态，避免重复调用 set_ignore_cursor_events
+  const throughRef = useRef(true);
+  // 左键按住时保持窗口可交互，避免鼠标释放事件落到下层窗口。
+  const mouseDownAtRef = useRef(0);
+  // 穿透活动锁：窗口非穿透期间收到 mousemove 就续期（锁定期内禁止切回穿透）。
+  // 解决悬停展开动画（岛体 200→320px）中 60ms 轮询的滞后矩形判定导致
+  // 「穿透翻转 ↔ notifyIslandIdle ↔ collapse/expand」循环 → 文字反复消失出现。
+  // 穿透开启时窗口收不到 mousemove，锁不会误触发；光标真正离开后锁 400ms 过期恢复判定
+  const lockThroughUntilRef = useRef(0);
+  // 上次强制复述穿透的时间戳（空闲态每 2s 重放一次，兜底 WebView2 子窗口晚建/重建）
+  const lastThroughAssertRef = useRef(0);
+
+  useEffect(() => {
+    const down = () => {
+      mouseDownAtRef.current = Date.now();
+    };
+    const up = () => {
+      mouseDownAtRef.current = 0;
+    };
+    window.addEventListener("mousedown", down);
+    window.addEventListener("mouseup", up);
+    window.addEventListener("blur", up);
+    return () => {
+      window.removeEventListener("mousedown", down);
+      window.removeEventListener("mouseup", up);
+      window.removeEventListener("blur", up);
+    };
+  }, []);
+
+  // 穿透活动锁：只在非穿透期间（窗口收得到鼠标事件）才会触发，光标在窗内移动即续期
+  useEffect(() => {
+    const onMove = () => {
+      lockThroughUntilRef.current = Date.now() + 400;
+    };
+    window.addEventListener("mousemove", onMove);
+    return () => window.removeEventListener("mousemove", onMove);
+  }, []);
+
+  // 强制整窗背景透明：index.css 的 :root{background-color} 会填充 WebView2 导致穿透失效
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const root = document.getElementById("root");
+    const prev = [html.style.background, body.style.background, root?.style.background ?? ""];
+    html.style.background = "transparent";
+    body.style.background = "transparent";
+    if (root) root.style.background = "transparent";
+    return () => {
+      html.style.background = prev[0];
+      body.style.background = prev[1];
+      if (root) root.style.background = prev[2];
+    };
+  }, []);
+
+  // ── 闪烁诊断（验证后可移除）──
+  // 1) 渲染停摆探测：正常 60fps 帧间隔 ~16ms，出现 >500ms 间隔 = 渲染被挂起
+  //    （Chromium 遮挡误判/后台节流），这正是"不碰也闪、动画抽搐"的直接证据
+  // 2) visibilitychange 监控：visibilityState 翻转 = 遮挡计算误判的铁证
+  useEffect(() => {
+    let last = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const delta = now - last;
+      if (delta > 500) {
+        console.warn(`[IslandWindow] 渲染停摆 ${Math.round(delta)}ms @ ${new Date().toISOString()}`);
+      }
+      last = now;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const onVis = () => {
+      console.warn(`[IslandWindow] visibility -> ${document.visibilityState} @ ${new Date().toISOString()}`);
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
+
+  // 定位主屏顶部中央；每 2 秒兜底校正一次。
+  useEffect(() => {
+    const win = getCurrentWindow();
+    let disposed = false;
+
+    const place = async () => {
+      try {
+        // 主屏优先；取不到（极端驱动/虚拟屏）时回退到枚举出的第一个显示器
+        const all = await availableMonitors();
+        const primary = (await primaryMonitor().catch(() => null)) ?? all[0] ?? null;
+        if (disposed || !primary) return;
+        const dpr = window.devicePixelRatio || 1;
+        const wPhys = Math.round(WINDOW_LOGICAL_W * dpr);
+        const x = primary.position.x + Math.max(0, Math.round((primary.size.width - wPhys) / 2));
+        const y = primary.position.y;
+        const cur = await win.outerPosition().catch(() => null);
+        if (cur && Math.abs(cur.x - x) <= 1 && Math.abs(cur.y - y) <= 1) return;
+        await win.setPosition(new PhysicalPosition(x, y));
+      } catch (e) {
+        console.error("[IslandWindow] 定位失败:", e);
+      }
+    };
+
+    void place();
+    const timer = setInterval(() => void place(), 2000);
+    return () => {
+      disposed = true;
+      clearInterval(timer);
+    };
+  }, []);
+
+  // 接收通知快照；全部监听就绪后再发 island:ready。
+  useEffect(() => {
+    const unlisten: UnlistenFn[] = [];
+    const cleanups: Array<() => void> = [];
+    let cancelled = false;
+
+    (async () => {
+      const onSnapshot = await listen<RemoteIslandSnapshot>("island:snapshot", (e) => {
+        hasContentRef.current = Boolean(e.payload?.item);
+        applyRemoteSnapshot(e.payload);
+      });
+      // 开关关掉时自己立刻退场：不依赖 Rust 的 destroy 时序（销毁可能被拖慢或阻止），
+      // 否则桌面上会留一个旧快照的岛、而主窗口内又已经不再推新内容
+      const retire = () => {
+        hasContentRef.current = false;
+        clearRemoteSnapshot();
+        void getCurrentWindow().hide().catch(() => {});
+      };
+      const onSetting = await listen<{ enabled?: boolean }>("island:setting-changed", (e) => {
+        if (e.payload?.enabled === false) retire();
+      });
+      const onClosed = await listen("island:closed", retire);
+      if (cancelled) {
+        onSnapshot();
+        onSetting();
+        onClosed();
+        return;
+      }
+      unlisten.push(onSnapshot, onSetting, onClosed);
+
+      // 就绪：请求主窗口把当前通知快照全量推一份。
+      void emit("island:ready", {});
+      // 保活心跳：主窗口的 remoteMode 靠它维持（主窗口重载 / StrictMode 双挂载会丢掉
+      // 一次性 ready，那样提示又会退回主窗口内显示）。只证活、不拉数据。
+      const heartbeat = setInterval(() => {
+        if (cancelled) {
+          clearInterval(heartbeat);
+          return;
+        }
+        void emit("island:alive", {});
+      }, 1000);
+      cleanups.push(() => clearInterval(heartbeat));
+    })();
+
+    return () => {
+      cancelled = true;
+      unlisten.forEach((fn) => fn());
+      cleanups.forEach((fn) => fn());
+      void emit("island:closed", {});
+    };
+  }, []);
+
+  // 空闲鼠标穿透：只有光标落在岛体（含边距）上时才收事件，其余一律穿透到下方窗口
+  useEffect(() => {
+    const win = getCurrentWindow();
+    let disposed = false;
+    let busy = false;
+
+    const setThrough = async (ignore: boolean, force = false) => {
+      const changed = throughRef.current !== ignore;
+      if (!force && !changed) return;
+      // 只在真正切换到穿透时补一次「光标已离开」：否则悬停中直接穿透，岛窗口的
+      // mouseleave 永远不会触发 → 主窗口只 hold 不 extend → 提示永不自动收起。
+      // 定期强制复述（force 且状态未变）绝不能触发它——每 2s 重放一次 extend
+      // 会不断重置自动关闭计时，提示永远关不掉
+      if (ignore && changed) notifyIslandIdle();
+      throughRef.current = ignore;
+      try {
+        await invoke("dynamic_island_set_click_through", { ignore });
+      } catch {
+        // 回退：直接走 Tauri 窗口 API（命令要求窗口已存在，销毁瞬间可能取不到）
+        try {
+          await win.setIgnoreCursorEvents(ignore);
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+
+    const tick = async () => {
+      if (disposed || busy) return;
+      busy = true;
+      try {
+        if (mouseDownAtRef.current && Date.now() - mouseDownAtRef.current < 5000) {
+          // 拖动中：锁定为可交互，不做光标判定
+          await setThrough(false);
+          return;
+        }
+        if (!hasContentRef.current) {
+          // 空闲态定期复述穿透：WebView2 子窗口可能在页面加载后晚建或重建，
+          // 新子窗口不继承父窗口的 WS_EX_TRANSPARENT，只发一次会重新长出死区
+          const now = Date.now();
+          const force = now - lastThroughAssertRef.current > 2000;
+          if (force) lastThroughAssertRef.current = now;
+          await setThrough(true, force);
+          return;
+        }
+        // 活动锁定期：光标刚在窗内活动过（悬停/展开动画中），强制保持可交互，
+        // 跳过矩形判定——动画中 getBoundingClientRect 每帧变化，滞后 60ms 的判定
+        // 在岛体边缘极易翻转穿透引发 collapse/expand 循环
+        if (Date.now() < lockThroughUntilRef.current) {
+          await setThrough(false);
+          return;
+        }
+        const el = document.getElementById(ISLAND_HOST_DOM_ID);
+        if (!el) {
+          await setThrough(true);
+          return;
+        }
+        const [cursor, pos] = await Promise.all([
+          invoke<{ x: number; y: number }>("get_cursor_position"),
+          win.outerPosition(),
+        ]);
+        const dpr = window.devicePixelRatio || 1;
+        const r = el.getBoundingClientRect();
+        const margin = (throughRef.current ? HIT_MARGIN : HIT_MARGIN + HIT_EXIT_EXTRA) * dpr;
+        const inside =
+          cursor.x >= pos.x + r.left * dpr - margin &&
+          cursor.x <= pos.x + r.right * dpr + margin &&
+          cursor.y >= pos.y + r.top * dpr - margin &&
+          cursor.y <= pos.y + r.bottom * dpr + margin;
+        // 切回穿透时同样定期强制复述：内容显示期间 WebView2 子窗口若重建，
+        // 新建子窗口默认 enabled，会重新长出死区
+        const now = Date.now();
+        const reassert = !inside && now - lastThroughAssertRef.current > 2000;
+        if (reassert) lastThroughAssertRef.current = now;
+        await setThrough(!inside, reassert);
+      } catch {
+        /* 窗口正在销毁 / 光标查询失败：下一轮再试 */
+      } finally {
+        busy = false;
+      }
+    };
+
+    // 强制下发一次：Rust 侧建窗时的穿透发生在 WebView2 子窗口创建之前，
+    // 子窗口不继承 WS_EX_TRANSPARENT，必须等页面就绪后再按当前状态重放一遍
+    void setThrough(true, true);
+    const timer = setInterval(() => void tick(), 60);
+    return () => {
+      disposed = true;
+      clearInterval(timer);
+    };
+  }, []);
+
+  return (
+    <div
+      style={{
+        width: "100vw",
+        height: WINDOW_LOGICAL_H,
+        background: "transparent",
+        overflow: "hidden",
+      }}
+    >
+      <DynamicIslandHost />
+    </div>
+  );
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#202529"/>
+  <path d="M112 112h136l152 152-56 56-128-128H112Z" fill="#57dfc3"/>
+  <path d="m248 112 152 152-56 56v-80L216 112Z" fill="#27ae99"/>
+  <path d="M400 400H264L112 248l56-56 128 128h104Z" fill="#ff826c"/>
+  <path d="M264 400 112 248l56-56v80l128 128Z" fill="#e85e51"/>
+  <text x="256" y="460" fill="#e4ebe9" font-family="Microsoft YaHei UI, Segoe UI, sans-serif"
+        font-size="32" font-weight="600" text-anchor="middle">乱枝 Anl</text>
+</svg>
