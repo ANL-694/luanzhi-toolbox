@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "乱枝工具箱",
-  "version": "10.5.5",
+  "version": "10.5.6",
   "identifier": "com.anl694.luanzhi",
   "build": {
     "frontendDist": "../dist",

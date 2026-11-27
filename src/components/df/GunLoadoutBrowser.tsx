@@ -34,6 +34,29 @@ import {
 
 const PAGE_SIZE = 36;
 
+type SortKey =
+  | "default"
+  | "weapon-asc"
+  | "weapon-desc"
+  | "title-asc"
+  | "title-desc"
+  | "season-desc"
+  | "season-asc"
+  | "price-asc"
+  | "price-desc";
+
+function compareText(left: string, right: string): number {
+  return left.localeCompare(right, "zh-CN", { numeric: true, sensitivity: "base" });
+}
+
+function parsePriceLabel(label: string): number | null {
+  const tenThousands = label.match(/(\d+(?:\.\d+)?)\s*\+?\s*(?:万|[wW])/);
+  if (tenThousands) return Number(tenThousands[1]) * 10_000;
+
+  const fee = label.match(/(\d+(?:\.\d+)?)\s*费/);
+  return fee ? Number(fee[1]) : null;
+}
+
 export default function GunLoadoutBrowser() {
   const toast = useDynamicIsland("target");
   const surface = useLiquidGlassSurface();
@@ -48,6 +71,7 @@ export default function GunLoadoutBrowser() {
   const [mode, setMode] = useState("");
   const [weapon, setWeapon] = useState("");
   const [season, setSeason] = useState("");
+  const [sortKey, setSortKey] = useState<SortKey>("default");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -100,9 +124,34 @@ export default function GunLoadoutBrowser() {
         .some((value) => value.toLocaleLowerCase().includes(query))),
     );
   }, [items, mode, weapon, season, search]);
+  const sortedItems = useMemo(() => {
+    if (sortKey === "default") return filtered;
+
+    const descending = sortKey.endsWith("desc");
+    if (sortKey.startsWith("price")) {
+      return [...filtered].sort((a, b) => {
+        const left = parsePriceLabel(a.priceLabel);
+        const right = parsePriceLabel(b.priceLabel);
+        if (left === null) return right === null ? 0 : 1;
+        if (right === null) return -1;
+        const order = left - right;
+        return descending ? -order : order;
+      });
+    }
+
+    const field: "weapon" | "title" | "season" = sortKey.startsWith("weapon")
+      ? "weapon"
+      : sortKey.startsWith("title")
+        ? "title"
+        : "season";
+    return [...filtered].sort((a, b) => {
+      const order = compareText(a[field], b[field]);
+      return descending ? -order : order;
+    });
+  }, [filtered, sortKey]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const visibleItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const visibleItems = sortedItems.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const fetchedAt = catalog?.fetchedAt ? new Date(catalog.fetchedAt) : null;
   const snapshotDate = fetchedAt && !Number.isNaN(fetchedAt.getTime())
     ? fetchedAt.toLocaleDateString("zh-CN")
@@ -189,6 +238,23 @@ export default function GunLoadoutBrowser() {
           >
             <option value="">全部枪械</option>
             {weapons.map((name) => <option key={name} value={name}>{name}</option>)}
+          </Select>
+          <Select
+            size="sm"
+            aria-label="排序方式"
+            width={{ base: "100%", sm: "170px" }}
+            value={sortKey}
+            onChange={(event) => { setSortKey(event.target.value as SortKey); setPage(1); }}
+          >
+            <option value="default">默认顺序</option>
+            <option value="weapon-asc">枪械名称升序</option>
+            <option value="weapon-desc">枪械名称降序</option>
+            <option value="title-asc">方案名称升序</option>
+            <option value="title-desc">方案名称降序</option>
+            <option value="season-desc">赛季从新到旧</option>
+            <option value="season-asc">赛季从旧到新</option>
+            <option value="price-asc">价格从低到高</option>
+            <option value="price-desc">价格从高到低</option>
           </Select>
           {seasons.length > 0 && (
             <Select
