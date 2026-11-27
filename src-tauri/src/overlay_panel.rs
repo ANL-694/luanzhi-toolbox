@@ -715,7 +715,7 @@ let fps_01low = crate::game_fps::get_cached_01low_fps();
 
     let current_time = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64;
     let last_time = LAST_LHML_UPDATE.load(std::sync::atomic::Ordering::Relaxed);
-
+    
     let use_cached_lhml = if current_time - last_time < 1000 {
         true
     } else {
@@ -723,7 +723,7 @@ let fps_01low = crate::game_fps::get_cached_01low_fps();
         false
     };
 
-    // 从 LHML (NexBoxMonitor) 获取硬件传感器数据
+    // 从 LHML (LuanzhiMonitor) 获取硬件传感器数据
     let (cpu_usage, cpu_temp, cpu_clock, cpu_voltage, cpu_power, cpu_fan_speed, ssd_temp, memory_usage, gpu_temp, gpu_usage, gpu_fan_speed, gpu_power, gpu_clock, gpu_vram_used, gpu_vram_total, gpu_memory_clock, gpu_voltage, gpu_sensors, active_gpu_index) =
         if use_cached_lhml {
             let prev = CURRENT_HARDWARE_DATA.lock().unwrap().clone().unwrap_or_default();
@@ -1273,7 +1273,7 @@ mod win32 {
             return Err("无法获取模块句柄".to_string());
         }
 
-        let class_name = windows_sys::core::w!("NexBoxOverlayPanel");
+        let class_name = windows_sys::core::w!("LuanzhiOverlayPanel");
 
         let wnd_class = WNDCLASSW {
             style: CS_HREDRAW | CS_VREDRAW,
@@ -1321,7 +1321,7 @@ mod win32 {
         let hwnd = CreateWindowExW(
             WS_EX_TOPMOST | WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT,
             class_name,
-            windows_sys::core::w!("NexBox Overlay Panel"),
+            windows_sys::core::w!("Luanzhi Overlay Panel"),
             WS_POPUP,
             x,
             y,
@@ -2685,7 +2685,7 @@ pub async fn set_overlay_drag_mode(enabled: bool) -> Result<OverlayResult, Strin
     unsafe {
         use windows_sys::Win32::UI::WindowsAndMessaging::*;
         use windows_sys::Win32::Foundation::RECT;
-
+        
         let hwnd = OVERLAY_HANDLE.load(Ordering::SeqCst);
         if hwnd.is_null() {
             return Err("悬浮框窗口不存在".to_string());
@@ -2695,7 +2695,7 @@ pub async fn set_overlay_drag_mode(enabled: bool) -> Result<OverlayResult, Strin
             // 退出拖动模式时，先保存当前位置
             let mut rect = RECT { left: 0, top: 0, right: 0, bottom: 0 };
             GetWindowRect(hwnd, &mut rect);
-
+            
             {
                 let mut settings_lock = CURRENT_SETTINGS.lock().unwrap();
                 if let Some(ref mut settings) = *settings_lock {
@@ -2718,11 +2718,11 @@ pub async fn set_overlay_drag_mode(enabled: bool) -> Result<OverlayResult, Strin
                     (None, None)
                 }
             };
-
+            
             // 获取当前位置
             let mut rect = RECT { left: 0, top: 0, right: 0, bottom: 0 };
             GetWindowRect(hwnd, &mut rect);
-
+            
             // 如果位置发生变化，恢复到保存的位置
             if let (Some(sx), Some(sy)) = (saved_x, saved_y) {
                 if rect.left != sx || rect.top != sy {
@@ -2737,12 +2737,12 @@ pub async fn set_overlay_drag_mode(enabled: bool) -> Result<OverlayResult, Strin
                     );
                 }
             }
-
+            
             POSITION_CHANGED.store(false, Ordering::SeqCst);
         }
     }
 
-    let message = if enabled {
+    let message = if enabled { 
         "已进入拖动模式".to_string()
     } else {
         "已退出拖动模式".to_string()
@@ -2888,3 +2888,4 @@ pub fn cleanup() {
         win32::shutdown_gdiplus();
     }
 }
+

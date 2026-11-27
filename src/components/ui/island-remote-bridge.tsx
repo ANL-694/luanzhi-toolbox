@@ -41,7 +41,7 @@ export function IslandRemoteBridge() {
     };
 
     void store
-      .get<unknown>("nexbox_island_external_window")
+      .get<unknown>("luanzhi_island_external_window")
       .then((value) => {
         if (value === true || value === "true" || value === 1) {
           setIslandExternalRequested(true);

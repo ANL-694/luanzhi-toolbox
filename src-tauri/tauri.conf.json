@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "乱枝工具箱",
   "version": "10.5.5",
-  "identifier": "NexBox",
+  "identifier": "com.anl694.luanzhi",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://127.0.0.1:5174",

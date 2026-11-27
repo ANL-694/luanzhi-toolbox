@@ -47,7 +47,7 @@ export function getBorderGlowStyle(
   borderWidth: number = 1
 ): React.CSSProperties {
   const color = glowColor || "rgba(255, 255, 255, 0.6)";
-
+  
   return {
     position: "absolute" as const,
     inset: `-${borderWidth}px`,

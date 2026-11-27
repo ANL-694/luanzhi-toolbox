@@ -13,7 +13,7 @@ interface ThemeSwitchProps {
 
 export function ThemeSwitch({ size = "md", isChecked, onChange, isDisabled, ...props }: ThemeSwitchProps) {
   const { getActiveColor } = useThemeColor();
-
+  
   const defaultTrackColor = useColorModeValue("gray.200", "gray.600");
   const primaryColor = getActiveColor();
 

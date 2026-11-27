@@ -273,8 +273,9 @@ body.jelly-bounce-enabled .jelly-bounce-sidebar-top.jelly-bouncing {
    启动页背景：纯黑，无任何线条 / 渐变 / 噪点
    （历史背景层 grid / vignette / noise 已按需求移除）
    ============================================================ */
-.nexbox-splash {
+.luanzhi-splash {
   background: #000; /* 纯黑 */
   overflow: hidden;
   color: #fff;
 }
+

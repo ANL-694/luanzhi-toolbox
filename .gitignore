@@ -110,16 +110,8 @@ public/fonts/MiSansVF.ttf
 # Video directory
 video/
 
-# ChineseSimplified.isl (Inno Setup translation, already in nexbox.iss)
+# ChineseSimplified.isl (Inno Setup translation, already in luanzhi.iss)
 ChineseSimplified.isl
-
-# README
-# 安卓端说明文档随源码分发，需要放行
-!NexBox-Android/README.md
-
-# 安卓端第三方/独立源码，不随本仓库分发
-NexBox-Android/AndroidLiquidGlass-kmp/
-NexBox-Android/FlClash-main/
 
 # Build output (frontend)
 dist/
@@ -199,7 +191,7 @@ msix/*
 !msix/install-msix.ps1
 !msix/support-email.txt
 
-# NexBox 源码快照副本（下载参考用，不随主程序提交）
+# Luanzhi 源码快照副本（下载参考用，不随主程序提交）
 NexBox-main/
 
 # 字节专有二进制（bdms.node / metasecml.dll）与汽水签名用 Node 运行时：

@@ -60,7 +60,7 @@ function GameCard({ game, fillHeight }: { game: EpicGame; fillHeight?: boolean }
         objectFit="cover"
         fallback={<Box w="100%" h="100%" bg="gray.800" />}
       />
-
+      
       <Box
         position="absolute"
         top={0}
@@ -97,7 +97,7 @@ function GameCard({ game, fillHeight }: { game: EpicGame; fillHeight?: boolean }
           >
             {game.title}
           </Text>
-
+          
           <Text
             fontSize="sm"
             color="gray.300"
@@ -147,13 +147,13 @@ export default function EpicFreePage() {
       try {
         setLoading(true);
         setError(null);
-
+        
         const response = await fetch("https://uapis.cn/api/v1/game/epic-free");
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
         const data: EpicResponse = await response.json();
-
+        
         if (data.data && data.data.length > 0) {
           const freeGames = data.data.filter((game) => game.is_free_now === true);
           setGames(freeGames);
@@ -174,8 +174,8 @@ export default function EpicFreePage() {
   const shouldFillHeight = games.length >= 1 && games.length <= 3;
 
   return (
-    <Box
-      h={shouldFillHeight ? "calc(100vh - 140px)" : "auto"}
+    <Box 
+      h={shouldFillHeight ? "calc(100vh - 140px)" : "auto"} 
       display={shouldFillHeight ? "flex" : "block"}
       flexDirection={shouldFillHeight ? "column" : undefined}
       overflowY={shouldFillHeight ? "hidden" : "auto"}

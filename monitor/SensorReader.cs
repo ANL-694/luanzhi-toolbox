@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace NexBoxMonitor;
+namespace LuanzhiMonitor;
 
 public class SensorReading
 {

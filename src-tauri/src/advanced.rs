@@ -1,6 +1,6 @@
 //! 高级设置：缓存/数据目录大小查询与清除
 //!
-//! - 缓存目录：`%LOCALAPPDATA%\NexBox\`（图标缓存、公告缓存、RuntimeRepair 下载缓存等），可自动重建
+//! - 缓存目录：`%LOCALAPPDATA%\Luanzhi\`（图标缓存、公告缓存、RuntimeRepair 下载缓存等），可自动重建
 //!   - 注意：排除 WebView2 运行时数据目录 `EBWebView`（由 WebView2 自动生成，不属于应用缓存）
 //! - 数据目录：应用数据目录（`app_data_dir`，含 settings.json 与所有 store 配置），清除即重置全部设置
 //!   - 同时尽力清除 WebView2 运行时数据（`EBWebView`），该目录运行中可能被占用，需重启应用完全生效
@@ -14,9 +14,9 @@ use std::os::windows::process::CommandExt;
 
 use tauri::Manager;
 
-/// 缓存根目录：`%LOCALAPPDATA%\NexBox`
+/// 缓存根目录：`%LOCALAPPDATA%\Luanzhi`
 fn cache_root_dir() -> Option<std::path::PathBuf> {
-    dirs::data_local_dir().map(|p| p.join("NexBox"))
+    dirs::data_local_dir().map(|p| p.join("Luanzhi"))
 }
 
 /// 是否为 WebView2 运行时数据目录（EBWebView）
@@ -67,7 +67,7 @@ fn get_cache_size() -> u64 {
     total
 }
 
-/// Local 数据目录（`%LOCALAPPDATA%\NexBox`，含 WebView2 数据 EBWebView）的总大小
+/// Local 数据目录（`%LOCALAPPDATA%\Luanzhi`，含 WebView2 数据 EBWebView）的总大小
 fn get_local_size() -> u64 {
     cache_root_dir()
         .map(|p| if p.exists() { get_dir_size(&p) } else { 0 })
@@ -130,7 +130,7 @@ pub async fn clear_cache(app: tauri::AppHandle) -> Result<u64, String> {
     if !root.exists() {
         return Ok(0);
     }
-    // 封面缓存目录：%LOCALAPPDATA%\NexBox\cache\covers
+    // 封面缓存目录：%LOCALAPPDATA%\Luanzhi\cache\covers
     let covers_dir = app.path().app_cache_dir().ok().map(|p| p.join("covers"));
     let read_dir = fs::read_dir(&root).map_err(|e| format!("无法读取缓存目录 {}: {}", root.display(), e))?;
     let mut freed: u64 = 0;
@@ -191,7 +191,7 @@ fn clear_dir_prune(dir: &Path, exclude: &Path) -> u64 {
     freed
 }
 
-/// 清除数据（彻底重置）：删除 Roaming（`%APPDATA%\NexBox`）与 Local（`%LOCALAPPDATA%\NexBox`）下可删除的内容。
+/// 清除数据（彻底重置）：删除 Roaming（`%APPDATA%\Luanzhi`）与 Local（`%LOCALAPPDATA%\Luanzhi`）下可删除的内容。
 /// 被占用的 WebView2 数据（EBWebView）由 `restart_app` 的重启脚本在进程退出后彻底删除。
 #[tauri::command]
 pub async fn clear_data(app: tauri::AppHandle) -> Result<u64, String> {
@@ -208,7 +208,7 @@ pub async fn clear_data(app: tauri::AppHandle) -> Result<u64, String> {
 }
 
 /// 重启应用：启动一个「清理 + 重启」脚本后退出当前进程。
-/// 脚本会等待当前进程完全退出，再删除 Local 数据目录（`%LOCALAPPDATA%\NexBox`，含被占用的 EBWebView，
+/// 脚本会等待当前进程完全退出，再删除 Local 数据目录（`%LOCALAPPDATA%\Luanzhi`，含被占用的 EBWebView，
 /// 此时句柄已释放），最后启动新进程，从而彻底清除残留数据。
 #[tauri::command]
 pub fn restart_app(app: tauri::AppHandle) -> Result<(), String> {

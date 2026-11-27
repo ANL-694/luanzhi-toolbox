@@ -1,4 +1,4 @@
-# NexBox 磁盘健康度检测 — 直读 SMART 方案设计
+# Luanzhi 磁盘健康度检测 — 直读 SMART 方案设计
 
 > 参考开源项目：**CrystalDiskInfo**（MIT License，https://crystalmark.info/）
 > 核心移植源码：`CrystalDiskInfo-master/AtaSmart.cpp`、`AtaSmart.h`、`StorageQuery.h`、`NVMeInterpreter.cpp`
@@ -6,7 +6,7 @@
 
 ## 1. 背景与目标
 
-NexBox 原有磁盘健康检测依赖 PowerShell（`Get-PhysicalDisk` / `Get-StorageReliabilityCounter`），存在以下问题：
+Luanzhi 原有磁盘健康检测依赖 PowerShell（`Get-PhysicalDisk` / `Get-StorageReliabilityCounter`），存在以下问题：
 
 - **启动慢**：每次刷新都要拉起 PowerShell 进程（秒级延迟）；
 - **信息有限**：只能拿到 Windows 存储栈的 `HealthStatus` 字符串（Healthy/Warning/Unhealthy），无法获得坏扇区计数、SSD 磨损寿命等明细；
@@ -358,7 +358,7 @@ WMI COM 查询 `Win32_DiskPartition`（`DiskIndex, Type, BootPartition`）：
 
 ## 12. 与 CrystalDiskInfo 的差异（已知简化）
 
-| 维度 | CrystalDiskInfo | NexBox 移植 |
+| 维度 | CrystalDiskInfo | Luanzhi 移植 |
 |------|-----------------|-------------|
 | 厂商识别 | 基于型号/固件深度检测 `DiskVendorId` | 简化：仅按寿命属性 ID 判定，不区分厂商细节 |
 | `FlagLife*` 标志 | 通过特征检测逐个设置 | 简化：`0xE6` 用 `100-Raw[1]`、`0xE7` 用 `100-Raw[0]`，其余用 `CurrentValue` |

@@ -5,7 +5,7 @@ $MainProject = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $InstallerProject = $PSScriptRoot
 $UninstallerProject = Join-Path $MainProject "uninstaller"
 $PayloadZip = Join-Path $InstallerProject "src-tauri\payload.zip"
-$TempDir = "$env:TEMP\nexbox-payload"
+$TempDir = "$env:TEMP\luanzhi-payload"
 
 & (Join-Path $MainProject "scripts\ensure-nvidia-profile-inspector.ps1")
 
@@ -18,12 +18,12 @@ if (Test-Path $TempDir) {
 New-Item -ItemType Directory -Path $TempDir -Force | Out-Null
 
 # 1. Main exe
-$mainExe = "$MainProject\src-tauri\target\release\nexbox.exe"
+$mainExe = "$MainProject\src-tauri\target\release\luanzhi.exe"
 if (Test-Path $mainExe) {
     Copy-Item $mainExe $TempDir\
-    Write-Host "  [OK] nexbox.exe"
+    Write-Host "  [OK] luanzhi.exe"
 } else {
-    Write-Warning "  [WARN] nexbox.exe not found (build main app first)"
+    Write-Warning "  [WARN] luanzhi.exe not found (build main app first)"
 }
 
 # 2. Tauri runtime resources
@@ -96,12 +96,12 @@ if (Test-Path $nvapiLib) {
 }
 
 # 9. Uninstaller
-$uninstExe = "$UninstallerProject\src-tauri\target\release\uninstnexbox.exe"
+$uninstExe = "$UninstallerProject\src-tauri\target\release\luanzhi-uninstaller.exe"
 if (Test-Path $uninstExe) {
     Copy-Item $uninstExe $TempDir\
-    Write-Host "  [OK] Uninstnexbox.exe"
+    Write-Host "  [OK] luanzhi-uninstaller.exe"
 } else {
-    Write-Warning "  [WARN] Uninstnexbox.exe not found (build uninstaller first)"
+    Write-Warning "  [WARN] luanzhi-uninstaller.exe not found (build uninstaller first)"
 }
 
 # 10. Create ZIP

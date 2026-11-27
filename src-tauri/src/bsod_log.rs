@@ -1496,7 +1496,7 @@ fn analyze(system: &SystemInfo, config: &DumpConfig, dumps: &[DumpInfo], events:
             title: "部分证据未采集成功".into(),
             detail: "以下子任务失败（通常不影响主要结论，如需完整记录请以管理员身份运行）：".into(),
             evidence: errors.iter().take(10).cloned().collect(),
-            actions: vec!["以管理员身份重新启动 NexBox 可看到更完整的事件日志".into()],
+            actions: vec!["以管理员身份重新启动 Luanzhi 可看到更完整的事件日志".into()],
             confidence: 0.4, tag: "采集".into(),
         });
     }

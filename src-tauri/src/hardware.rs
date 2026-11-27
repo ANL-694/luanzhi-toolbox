@@ -695,10 +695,10 @@ static CPU_SYSTEM: Mutex<Option<System>> = Mutex::new(None);
 
 fn detect_gpu_vendor(name: &str) -> GpuVendor {
     let name_lower = name.to_lowercase();
-    if name_lower.contains("nvidia") || name_lower.contains("geforce") ||
+    if name_lower.contains("nvidia") || name_lower.contains("geforce") || 
        name_lower.contains("gtx") || name_lower.contains("rtx") {
         GpuVendor::NVIDIA
-    } else if name_lower.contains("amd") || name_lower.contains("radeon") ||
+    } else if name_lower.contains("amd") || name_lower.contains("radeon") || 
               name_lower.contains("rx ") {
         GpuVendor::AMD
     } else if name_lower.contains("intel") {
@@ -812,7 +812,7 @@ fn get_nvidia_gpus_with_nvml() -> Result<Vec<GpuInfo>, HardwareError> {
     Ok(gpus)
 }
 
-/// 从 LHML (NexBoxMonitor) 管道获取 GPU 信息，支持所有厂商
+/// 从 LHML (LuanzhiMonitor) 管道获取 GPU 信息，支持所有厂商
 fn get_gpus_from_lhml() -> Vec<GpuInfo> {
     let response = match crate::sensor::read_lhm_sensors() {
         Ok(r) => r,
@@ -823,7 +823,7 @@ fn get_gpus_from_lhml() -> Vec<GpuInfo> {
             } else {
                 log::warn!("LHML GPU 查询失败: {}", e);
             }
-            // LHML（NexBoxMonitor）可能尚未就绪，等 200ms 后重试一次
+            // LHML（LuanzhiMonitor）可能尚未就绪，等 200ms 后重试一次
             std::thread::sleep(std::time::Duration::from_millis(200));
             match crate::sensor::read_lhm_sensors() {
                 Ok(r) => r,
@@ -1285,9 +1285,9 @@ pub(crate) fn get_cpu_dynamic_info() -> Option<u16> {
     use sysinfo::CpuRefreshKind;
     use std::thread;
     use std::time::Duration;
-
+    
     let mut cpu_system = CPU_SYSTEM.lock().unwrap();
-
+    
     if cpu_system.is_none() {
         let mut sys = System::new();
         // 第一次刷新：初始化
@@ -1302,16 +1302,16 @@ pub(crate) fn get_cpu_dynamic_info() -> Option<u16> {
         let sys = cpu_system.as_mut().unwrap();
         sys.refresh_cpu_specifics(CpuRefreshKind::everything());
     }
-
+    
     let sys = cpu_system.as_ref().unwrap();
     let cpus = sys.cpus();
     if cpus.is_empty() {
         return None;
     }
-
+    
     let total_usage: f32 = cpus.iter().map(|cpu| cpu.cpu_usage()).sum::<f32>() / cpus.len() as f32;
     let usage = total_usage.round() as u16;
-
+    
     log::debug!("CPU占用 (sysinfo): {}%", usage);
     Some(usage)
 }
@@ -1934,7 +1934,7 @@ fn get_static_hardware_info() -> Result<StaticHardwareInfo, HardwareError> {
         monitor,
     };
 
-    // 仅在 LHML（NexBoxMonitor）至少成功读取过一次后才写入静态缓存。
+    // 仅在 LHML（LuanzhiMonitor）至少成功读取过一次后才写入静态缓存。
     // 首次调用可能发生在启动头几秒：此时 NVML 可能只有 NVIDIA、LHML 未就绪只剩 WMI 兜底，
     // 若把这份不完整的 GPU 列表缓存住，顶部状态卡后来出现的 AMD/核显在底部会整个会话缺失。
     // 不写缓存时下次 get_hardware 会重新构建，自愈成完整列表。
@@ -1942,7 +1942,7 @@ fn get_static_hardware_info() -> Result<StaticHardwareInfo, HardwareError> {
         let mut cache = STATIC_HARDWARE_CACHE.lock().unwrap();
         *cache = Some(static_info.clone());
     } else {
-        log::info!("NexBoxMonitor 尚未就绪，本次静态硬件信息不写入缓存");
+        log::info!("LuanzhiMonitor 尚未就绪，本次静态硬件信息不写入缓存");
     }
 
     log::info!("静态硬件信息并行获取完成");
@@ -2779,6 +2779,6 @@ pub fn cleanup_hardware_cache() {
 
     let mut cpu_system = CPU_SYSTEM.lock().unwrap();
     *cpu_system = None;
-
+    
     log::info!("硬件信息缓存已清理");
 }

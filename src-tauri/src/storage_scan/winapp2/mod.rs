@@ -29,7 +29,7 @@ static EMBEDDED_ENTRIES: OnceLock<Vec<CleanerEntry>> = OnceLock::new();
 /// 加载规则条目。
 ///
 /// 优先级:
-/// 1. `<AppData>\NexBox\winapp2.ini` 覆盖文件(在线更新写入的位置,默认不存在)
+/// 1. `<AppData>\Luanzhi\winapp2.ini` 覆盖文件(在线更新写入的位置,默认不存在)
 /// 2. 编译期内嵌的原版 Winapp2.ini
 pub fn load_entries() -> Vec<CleanerEntry> {
     let override_path = update::rule_data_path();

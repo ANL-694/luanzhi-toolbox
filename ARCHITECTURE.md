@@ -21,7 +21,7 @@
 └───────────┬───────────────────────────┬────────────┘
             │                           │
 ┌───────────▼────────────┐  ┌───────────▼────────────┐
-│ Windows 原生接口        │  │ NexBoxMonitor.exe      │
+│ Windows 原生接口        │  │ LuanzhiMonitor.exe      │
 │ 注册表 / WMI / NVML     │  │ .NET 4.8 + LHM         │
 │ NVAPI / Win32 API       │  │ JSON over stdin/stdout │
 └─────────────────────────┘  └────────────────────────┘
@@ -101,7 +101,7 @@
 
 ### 3.5 硬件监控子进程（`monitor/`）
 
-`NexBoxMonitor.exe` 是基于 .NET Framework 4.8 与 LibreHardwareMonitorLib 的独立传感器进程（保留旧文件名以兼容现有安装）：
+`LuanzhiMonitor.exe` 是基于 .NET Framework 4.8 与 LibreHardwareMonitorLib 的独立传感器进程（保留旧文件名以兼容现有安装）：
 
 - 启动：Rust 端 `sensor::start_sensor_process` 在主进程就绪后拉起子进程。
 - 协议：Rust 通过 stdin 写入 JSON 读取命令，子进程通过 stdout 按行输出 JSON 结果。
@@ -131,7 +131,7 @@
 
 ```
 页面组件 → invoke("get_cpu_load") → hardware.rs → sensor.rs
-        → NexBoxMonitor.exe stdin → LibreHardwareMonitorLib
+        → LuanzhiMonitor.exe stdin → LibreHardwareMonitorLib
         → stdout JSON → sensor.rs → 页面状态更新
 ```
 

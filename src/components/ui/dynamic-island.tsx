@@ -782,7 +782,7 @@ const EXPANDED_WIDTH = 320;
 const COLLAPSED_HEIGHT = 30;
 
 /** 岛体外层容器 id：桌面岛窗口轮询光标位置时据此算可交互矩形（做鼠标穿透判定） */
-export const ISLAND_HOST_DOM_ID = "nexbox-dynamic-island-host";
+export const ISLAND_HOST_DOM_ID = "luanzhi-dynamic-island-host";
 
 export function DynamicIslandHost() {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot);

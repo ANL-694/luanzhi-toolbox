@@ -34,7 +34,7 @@ use nx_dl_engine::speed_limiter::SpeedLimiter;
 fn engine_dir() -> PathBuf {
     dirs::config_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("NexBox")
+        .join("Luanzhi")
         .join("accel-engine")
 }
 

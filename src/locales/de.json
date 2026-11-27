@@ -860,7 +860,7 @@
     "title": "Anzeigefilter",
     "enable": "Filter aktivieren",
     "presets": "Voreinstellungen",
-    "groupNexbox": "Luanzhi Toolbox",
+    "groupLuanzhi": "Luanzhi Toolbox",
     "groupChampion": "Champion-Tuning",
     "shadowBoost": "Schatten-Anhebung",
     "currentSettings": "Aktuelle Einstellungen",

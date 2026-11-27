@@ -8,7 +8,7 @@
 //! - 不改动任何真实硬件信息，也不影响 CPU 的实际性能；
 //! - `HKLM\HARDWARE` 是**易失性**键，重启后由内核重新枚举生成，名称会自动还原；
 //! - 写入需要管理员权限，非管理员会返回明确错误；
-//! - 改写前会把原始名称备份到 `%APPDATA%\NexBox\cpu_rename_backup.json`，支持一键还原。
+//! - 改写前会把原始名称备份到 `%APPDATA%\Luanzhi\cpu_rename_backup.json`，支持一键还原。
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -44,7 +44,7 @@ pub struct CpuRenameResult {
 fn backup_path() -> Result<PathBuf, String> {
     let dir = dirs::config_dir()
         .ok_or("无法获取 APPDATA 目录")?
-        .join("NexBox");
+        .join("Luanzhi");
     std::fs::create_dir_all(&dir).map_err(|e| format!("创建数据目录失败: {}", e))?;
     Ok(dir.join("cpu_rename_backup.json"))
 }
@@ -150,7 +150,7 @@ pub fn apply_cpu_rename(new_name: String) -> Result<CpuRenameResult, String> {
         }
 
         if written == 0 {
-            return Err("写入失败：需要管理员权限，请以管理员身份运行 NexBox".to_string());
+            return Err("写入失败：需要管理员权限，请以管理员身份运行 Luanzhi".to_string());
         }
         write_backup(&backup)?;
         Ok(CpuRenameResult {
@@ -189,7 +189,7 @@ pub fn restore_cpu_name() -> Result<CpuRenameResult, String> {
         }
 
         if restored == 0 {
-            return Err("还原失败：需要管理员权限，请以管理员身份运行 NexBox".to_string());
+            return Err("还原失败：需要管理员权限，请以管理员身份运行 Luanzhi".to_string());
         }
         let _ = std::fs::remove_file(backup_path()?);
         Ok(CpuRenameResult {

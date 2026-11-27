@@ -166,26 +166,26 @@ const stripResolution = (name?: string) =>
 
 // Reverse mapping: builtin ICC id → filter preset id (for startup highlight)
 const ICC_TO_PRESET: Record<string, string> = {
-  "builtin_NexBox_DeExposurePro": "de-exposure-pro",
-  "builtin_NexBox_Vivid": "vivid",
-  "builtin_NexBox_Movie": "movie",
-  "builtin_NexBox_Highlight": "highlight",
-  "builtin_NexBox_Soft": "soft",
-  "builtin_NexBox_Game": "gaming",
-  "builtin_NexBox_Reading": "reading",
-  "builtin_NexBox_DeExposure": "de-exposure",
-  "builtin_NexBox_ShadowBoost": "shadow-boost",
-  "builtin_NexBox_LowerContrast": "dam-contrast",
-  "builtin_NexBox_Aerospace": "aerospace",
-  "builtin_NexBox_White": "whiter",
-  "builtin_NexBox_Blue": "bluish",
-  "builtin_NexBox_OriginalCool": "cool-tone",
-  "builtin_NexBox_DeltaSuper": "delta-super",
-  "builtin_NexBox_DeltaA": "delta-a",
-  "builtin_NexBox_DeltaB": "delta-b",
-  "builtin_NexBox_DeltaC": "delta-c",
-  "builtin_NexBox_DeltaD": "delta-d",
-  "builtin_NexBox_DeltaE": "delta-e",
+  "builtin_Luanzhi_DeExposurePro": "de-exposure-pro",
+  "builtin_Luanzhi_Vivid": "vivid",
+  "builtin_Luanzhi_Movie": "movie",
+  "builtin_Luanzhi_Highlight": "highlight",
+  "builtin_Luanzhi_Soft": "soft",
+  "builtin_Luanzhi_Game": "gaming",
+  "builtin_Luanzhi_Reading": "reading",
+  "builtin_Luanzhi_DeExposure": "de-exposure",
+  "builtin_Luanzhi_ShadowBoost": "shadow-boost",
+  "builtin_Luanzhi_LowerContrast": "dam-contrast",
+  "builtin_Luanzhi_Aerospace": "aerospace",
+  "builtin_Luanzhi_White": "whiter",
+  "builtin_Luanzhi_Blue": "bluish",
+  "builtin_Luanzhi_OriginalCool": "cool-tone",
+  "builtin_Luanzhi_DeltaSuper": "delta-super",
+  "builtin_Luanzhi_DeltaA": "delta-a",
+  "builtin_Luanzhi_DeltaB": "delta-b",
+  "builtin_Luanzhi_DeltaC": "delta-c",
+  "builtin_Luanzhi_DeltaD": "delta-d",
+  "builtin_Luanzhi_DeltaE": "delta-e",
 };
 
 // 冠军调试系列：builtin_ChampionN ↔ champion-N
@@ -418,11 +418,11 @@ export default function DisplayFilterPage() {
 
   useEffect(() => {
     (async () => {
-      const v = await store.get<boolean>("nexbox_auto_apply");
+      const v = await store.get<boolean>("luanzhi_auto_apply");
       if (v !== null && v !== undefined) {
         setAutoApplyOnStartup(v);
       } else {
-        setAutoApplyOnStartup(localStorage.getItem("nexbox_auto_apply") === "true");
+        setAutoApplyOnStartup(localStorage.getItem("luanzhi_auto_apply") === "true");
       }
     })();
   }, []);
@@ -449,11 +449,11 @@ export default function DisplayFilterPage() {
   // 恢复「使用多个滤镜」开关状态
   useEffect(() => {
     (async () => {
-      const v = await store.get<boolean>("nexbox_multi_filter");
+      const v = await store.get<boolean>("luanzhi_multi_filter");
       if (v !== null && v !== undefined) {
         setMultiFilterEnabled(v);
       } else {
-        setMultiFilterEnabled(localStorage.getItem("nexbox_multi_filter") === "true");
+        setMultiFilterEnabled(localStorage.getItem("luanzhi_multi_filter") === "true");
       }
     })();
   }, []);
@@ -476,7 +476,7 @@ export default function DisplayFilterPage() {
   const [iccPresets, setIccPresets] = useState<IccPresetInfo[]>([]);
   const [activeIccId, setActiveIccId] = useState<string | null>(null);
   /** 滤镜预设分组 Tab：乱枝工具箱 / 冠军调试 / 自定义（数值调节） */
-  const [presetTab, setPresetTab] = useState<"mine" | "nexbox" | "champion" | "custom">("nexbox");
+  const [presetTab, setPresetTab] = useState<"mine" | "luanzhi" | "champion" | "custom">("luanzhi");
   const [deleteIccId, setDeleteIccId] = useState<string | null>(null);
   const [deleteUserPresetId, setDeleteUserPresetId] = useState<string | null>(null);
   const [showSavePresetDialog, setShowSavePresetDialog] = useState(false);
@@ -497,20 +497,20 @@ export default function DisplayFilterPage() {
   const [gameFilterGames, setGameFilterGames] = useState<GameEntry[]>([]);
   const [isGameFilterBusy, setIsGameFilterBusy] = useState(false);
   const [isGameFilterListOpen, setIsGameFilterListOpen] = useState(false);
-
+  
   // 多滤镜叠加模式：开关（持久化）+ 选中列表（点选标记，需手动应用）
   const [multiFilterEnabled, setMultiFilterEnabled] = useState(false);
   const [selectedStackIds, setSelectedStackIds] = useState<string[]>([]);
-
+  
   // 滤镜预览相关
   const [splitPosition, setSplitPosition] = useState(50);
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
-
+  
   // 预览图片切换
   const previewImages = ["/icc-preview.jpg", "/lhdbsn.webp", "/BKSSW.jpg", "/htjdsn.webp"];
   const [previewImageIndex, setPreviewImageIndex] = useState(0);
-
+  
   const editValuesRef = useRef({
     temperature: 6500,
     brightness: 100,
@@ -521,7 +521,7 @@ export default function DisplayFilterPage() {
     b_gamma: 1.0,
     shadow: 0,
   });
-
+  
   const { t } = useTranslation();
   const { liquidGlassEnabled, liquidGlassBlur } = useBackground();
   const toast = useDynamicIsland("filter");
@@ -710,8 +710,8 @@ export default function DisplayFilterPage() {
   // 切换「使用多个滤镜」开关（持久化到本地 store）
   const handleToggleMultiFilter = useCallback((enabled: boolean) => {
     setMultiFilterEnabled(enabled);
-    localStorage.setItem("nexbox_multi_filter", enabled ? "true" : "false");
-    store.set("nexbox_multi_filter", enabled).then(() => store.save());
+    localStorage.setItem("luanzhi_multi_filter", enabled ? "true" : "false");
+    store.set("luanzhi_multi_filter", enabled).then(() => store.save());
     if (enabled) {
       // 多选模式：把当前已生效的滤镜自动带入选中列表（否则已开启的滤镜无徽标且会丢失）
       let initial: string[] = [];
@@ -720,7 +720,7 @@ export default function DisplayFilterPage() {
         initial = settings.stack_preset_ids;
       } else if (settings.is_active) {
         if (activeIccId && activeIccId !== "") {
-          // 内置预设 ICC（builtin_NexBox_*）映射回预设卡 id；其它 ICC 直接用原 id
+          // 内置预设 ICC（builtin_Luanzhi_*）映射回预设卡 id；其它 ICC 直接用原 id
           initial = [ICC_TO_PRESET[activeIccId] || activeIccId];
         } else if (activePresetId && activePresetId !== "" && activePresetId !== "custom") {
           initial = [activePresetId];
@@ -1022,7 +1022,7 @@ export default function DisplayFilterPage() {
     // 预览状态只在拿到后端返回后一次性更新。
     setHasChanges(false);
     setInputVersion(v => v + 1);
-
+    
     try {
       const result: any = await invoke("apply_preset", {
         displayIndex: activeDisplayIndex,
@@ -1116,7 +1116,7 @@ export default function DisplayFilterPage() {
           r.b_gamma !== savedCustom.b_gamma ||
           (r.shadow ?? 0) !== (savedCustom.shadow ?? 0)
       );
-
+      
       // 应用已保存的自定义滤镜设置
       try {
         const result: any = await invoke("set_filter_settings", {
@@ -1395,7 +1395,7 @@ export default function DisplayFilterPage() {
     setActiveIccId(null);
     try {
       // Apply the 去曝光Pro ICC as display baseline
-      const result: any = await invoke("apply_icc_preset", { displayIndex: activeDisplayIndex, id: "builtin_NexBox_DeExposurePro", isActive: settings.is_active });
+      const result: any = await invoke("apply_icc_preset", { displayIndex: activeDisplayIndex, id: "builtin_Luanzhi_DeExposurePro", isActive: settings.is_active });
       if (result.success) {
         const rs = result.settings;
         setSettings(prev => ({
@@ -1640,7 +1640,7 @@ export default function DisplayFilterPage() {
 
     return (
       <svg width="0" height="0" style={{ position: "absolute", pointerEvents: "none" }}>
-        <filter id="nexbox-rgb-gamma" colorInterpolationFilters="sRGB">
+        <filter id="luanzhi-rgb-gamma" colorInterpolationFilters="sRGB">
           <feComponentTransfer>
             <feFuncR type="gamma" amplitude="1" exponent={rExp} offset="0" />
             <feFuncG type="gamma" amplitude="1" exponent={gExp} offset="0" />
@@ -1683,7 +1683,7 @@ export default function DisplayFilterPage() {
 
     const filterParts: string[] = [];
     if (hasPerChannelGamma) {
-      filterParts.push("url(#nexbox-rgb-gamma)");
+      filterParts.push("url(#luanzhi-rgb-gamma)");
     }
     filterParts.push(
       `brightness(${(b * gammaBrightness * shadowBrightness).toFixed(3)})`,
@@ -2022,15 +2022,15 @@ export default function DisplayFilterPage() {
     );
   };
 
-  const EditableItem = ({
-    label,
-    value,
-    onChange,
-    unit,
-    colorValue
-  }: {
-    label: string;
-    value: number;
+  const EditableItem = ({ 
+    label, 
+    value, 
+    onChange, 
+    unit, 
+    colorValue 
+  }: { 
+    label: string; 
+    value: number; 
     onChange: (val: string) => void;
     unit: string;
     colorValue?: number;
@@ -2060,10 +2060,10 @@ export default function DisplayFilterPage() {
             {label}
           </Text>
           {colorValue !== undefined && (
-            <Box
-              w={3}
-              h={3}
-              borderRadius="full"
+            <Box 
+              w={3} 
+              h={3} 
+              borderRadius="full" 
               bg={getTemperatureColor(colorValue)}
               border="1px solid"
               borderColor={cardBorder}
@@ -2095,9 +2095,9 @@ export default function DisplayFilterPage() {
     </Box>
   );
 
-  const ReadOnlyItem = ({ label, value, unit = "", colorValue }: {
-    label: string;
-    value: string | number;
+  const ReadOnlyItem = ({ label, value, unit = "", colorValue }: { 
+    label: string; 
+    value: string | number; 
     unit?: string;
     colorValue?: number;
   }) => (
@@ -2126,10 +2126,10 @@ export default function DisplayFilterPage() {
         </Text>
         <HStack>
           {colorValue !== undefined && (
-            <Box
-              w={3}
-              h={3}
-              borderRadius="full"
+            <Box 
+              w={3} 
+              h={3} 
+              borderRadius="full" 
               bg={getTemperatureColor(colorValue)}
               border="1px solid"
               borderColor={cardBorder}
@@ -2145,7 +2145,7 @@ export default function DisplayFilterPage() {
 
   // ── 滤镜预设分组 ──
   // 乱枝工具箱 = 参数化内置预设；冠军调试 = 纯 ICC 驱动的 champion-N 系列；自定义 = 数值调节面板。
-  const nexboxPresets = useMemo(
+  const luanzhiPresets = useMemo(
     () => presets.filter((p) => !isChampionPreset(p)),
     [presets]
   );
@@ -2156,20 +2156,20 @@ export default function DisplayFilterPage() {
 
   /** Tab 项：我的预设放第一位；乱枝工具箱 / 冠军调试 用图片 Logo，我的预设/自定义 用图标。默认进入乱枝工具箱。 */
   const presetTabs: {
-    key: "mine" | "nexbox" | "champion" | "custom";
+    key: "mine" | "luanzhi" | "champion" | "custom";
     label: string;
     count: number | null;
     logo: string | null;
     icon?: typeof Settings2;
   }[] = [
     { key: "mine", label: t("displayFilter.myPresets"), count: userPresets.length, logo: null, icon: Bookmark },
-    { key: "nexbox", label: t("displayFilter.groupNexbox"), count: nexboxPresets.length, logo: "/logo/luanzhi-mark.svg" },
+    { key: "luanzhi", label: t("displayFilter.groupLuanzhi"), count: luanzhiPresets.length, logo: "/logo/luanzhi-mark.svg" },
     { key: "champion", label: t("displayFilter.groupChampion"), count: championPresets.length, logo: championLogo },
     { key: "custom", label: t("displayFilter.custom"), count: null, logo: null, icon: Settings2 },
   ];
 
   /** 切换预设分组；进入「自定义」时加载并应用已保存的自定义参数。 */
-  const handlePresetTabChange = (key: "mine" | "nexbox" | "champion" | "custom") => {
+  const handlePresetTabChange = (key: "mine" | "luanzhi" | "champion" | "custom") => {
     setPresetTab(key);
     if (key === "custom" && activePresetId !== "custom") {
       openCustom();
@@ -2526,8 +2526,8 @@ export default function DisplayFilterPage() {
             onChange={(e) => {
               const val = e.target.checked;
               setAutoApplyOnStartup(val);
-              localStorage.setItem("nexbox_auto_apply", val ? "true" : "false");
-              store.set("nexbox_auto_apply", val).then(() => store.save());
+              localStorage.setItem("luanzhi_auto_apply", val ? "true" : "false");
+              store.set("luanzhi_auto_apply", val).then(() => store.save());
             }}
             isDisabled={isLoading}
           />
@@ -2540,7 +2540,7 @@ export default function DisplayFilterPage() {
             {t("displayFilter.presets")}
           </Text>
 
-          {/* 分组切换 Tab：我的预设 / 新境盒 / 冠军调试 / 自定义（默认新境盒） */}
+          {/* 分组切换 Tab：我的预设 / 乱枝 / 冠军调试 / 自定义（默认乱枝） */}
           <HStack
             spacing={1}
             p={1}
@@ -2844,7 +2844,7 @@ export default function DisplayFilterPage() {
             spacing={3}
             w="full"
           >
-            {(presetTab === "nexbox" ? nexboxPresets : championPresets).map(renderPresetCard)}
+            {(presetTab === "luanzhi" ? luanzhiPresets : championPresets).map(renderPresetCard)}
           </SimpleGrid>
         )}
       </VStack>
@@ -2928,7 +2928,7 @@ export default function DisplayFilterPage() {
                       )}
                     />
                   )}
-
+                  
                   {multiFilterEnabled ? (
                     isActive && (
                       <HStack
@@ -3063,7 +3063,7 @@ export default function DisplayFilterPage() {
                 draggable={false}
               />
             </Box>
-
+            
             {/* 滤镜图（从分割线开始向右裁剪） */}
             <Box
               position="absolute"
@@ -3112,7 +3112,7 @@ export default function DisplayFilterPage() {
                 <Box style={temperatureOverlay} />
               )}
             </Box>
-
+            
             {/* 分割线 */}
             <Box
               position="absolute"
@@ -3126,7 +3126,7 @@ export default function DisplayFilterPage() {
               zIndex={2}
               pointerEvents="none"
             />
-
+            
             {/* 拖拽手柄 */}
             <Box
               position="absolute"
@@ -3150,7 +3150,7 @@ export default function DisplayFilterPage() {
                 ◀▶
               </Box>
             </Box>
-
+            
             {/* 底部标签 */}
             <HStack
               position="absolute"
@@ -3251,25 +3251,25 @@ export default function DisplayFilterPage() {
                 </VStack>
               ) : (
                 <>
-                  <ReadOnlyItem
-                    label={t("displayFilter.colorTemperature")}
-                    value={settings.temperature}
+                  <ReadOnlyItem 
+                    label={t("displayFilter.colorTemperature")} 
+                    value={settings.temperature} 
                     unit="K"
                     colorValue={settings.temperature}
                   />
-                  <ReadOnlyItem
-                    label={t("displayFilter.brightness")}
-                    value={settings.brightness}
+                  <ReadOnlyItem 
+                    label={t("displayFilter.brightness")} 
+                    value={settings.brightness} 
                     unit="%"
                   />
-                  <ReadOnlyItem
-                    label={t("displayFilter.contrast")}
-                    value={settings.contrast}
+                  <ReadOnlyItem 
+                    label={t("displayFilter.contrast")} 
+                    value={settings.contrast} 
                     unit="%"
                   />
-                  <ReadOnlyItem
-                    label={t("displayFilter.saturation")}
-                    value={settings.saturation}
+                  <ReadOnlyItem 
+                    label={t("displayFilter.saturation")} 
+                    value={settings.saturation} 
                     unit="%"
                   />
                   {/* 模式参数 */}
@@ -3304,10 +3304,10 @@ export default function DisplayFilterPage() {
         </VStack>
       </Flex>
 
-      <Box
-        w="full"
-        p={4}
-        borderRadius="xl"
+      <Box 
+        w="full" 
+        p={4} 
+        borderRadius="xl" 
         bg={useColorModeValue(hexToRgba(primaryColor, 0.1), hexToRgba(primaryColor, 0.1))}
         border="1px solid"
         borderColor={useColorModeValue(hexToRgba(primaryColor, 0.3), hexToRgba(primaryColor, 0.2))}

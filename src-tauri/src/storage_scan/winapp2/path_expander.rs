@@ -282,7 +282,7 @@ mod tests {
     use std::path::PathBuf;
 
     fn temp_structured() -> PathBuf {
-        let base = std::env::temp_dir().join(format!("nexbox_winapp2_test_{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("luanzhi_winapp2_test_{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(base.join("App1\\User Data\\Default\\Cache")).unwrap();
         fs::create_dir_all(base.join("App2\\User Data\\Default\\Cache")).unwrap();
@@ -336,7 +336,7 @@ mod tests {
     #[test]
     fn literal_without_wildcard_returns_as_is() {
         let x = PathExpander::new();
-        let temp = std::env::temp_dir().join("nexbox_literal_check");
+        let temp = std::env::temp_dir().join("luanzhi_literal_check");
         let resolved = x.resolve_paths(&temp.to_string_lossy());
         assert_eq!(resolved.len(), 1);
         assert_eq!(Path::new(&resolved[0]), temp);
@@ -346,7 +346,7 @@ mod tests {
     fn programfiles_duo_scan() {
         let x = PathExpander::new();
         let stray = std::env::var("ProgramFiles").unwrap_or_default();
-        let resolved = x.resolve_paths(&format!("%ProgramFiles%\\__nexbox_probe_{}__", std::process::id()));
+        let resolved = x.resolve_paths(&format!("%ProgramFiles%\\__luanzhi_probe_{}__", std::process::id()));
         if !stray.is_empty() {
             assert!(!resolved.is_empty());
         }

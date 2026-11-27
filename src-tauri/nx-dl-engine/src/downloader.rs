@@ -3,7 +3,7 @@
 // 本文件源自 FluxDown 项目: https://github.com/zerx-lab/FluxDown
 // 原始路径: native/engine/src/downloader.rs (裁剪版: 移除 DownloadParams/run_download 管理层, 仅保留协调器所需原语)
 // 许可证: GNU Affero General Public License v3.0 (AGPL-3.0)
-// 依据 GPL-3.0 第 13 条并入 NexBox(GPL-3.0);对本文件的修改须继续以
+// 依据 GPL-3.0 第 13 条并入 Luanzhi(GPL-3.0);对本文件的修改须继续以
 // AGPL-3.0 授权并保留本声明。上游提交哈希以 FluxDown-main 快照为准。
 // ===========================================================================
 use std::error::Error as StdError;
@@ -716,10 +716,10 @@ pub fn maybe_decompress_stream(
 /// server returns 4xx we automatically retry *without* the browser UA so that
 /// Cloudflare-protected CDNs also work (see [`resolve_file_info`]).
 ///
-/// **Version rule（同 aria2 的 `aria2/<版本>`）**：NexBox 移植版固定
-/// `NexBox-DL/1.0`（上游经 build.rs 注入 `FLUXDOWN_APP_VERSION`，本仓无
+/// **Version rule（同 aria2 的 `aria2/<版本>`）**：Luanzhi 移植版固定
+/// `Luanzhi-DL/1.0`（上游经 build.rs 注入 `FLUXDOWN_APP_VERSION`，本仓无
 /// build 脚本，改为常量；语义不变——中性下载器标识）。
-const DEFAULT_UA: &str = "NexBox-DL/1.0";
+const DEFAULT_UA: &str = "Luanzhi-DL/1.0";
 
 /// Build a properly configured HTTP client with strict TLS certificate validation.
 ///
@@ -2111,3 +2111,4 @@ pub const DB_SAVE_INTERVAL_SECS: u64 = 3;
 // ---------------------------------------------------------------------------
 // Entry point
 // ---------------------------------------------------------------------------
+

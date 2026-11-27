@@ -738,3 +738,5 @@ pub fn load_saved_hotkey_enabled(app: &tauri::AppHandle, key: &str, default: boo
         _ => default,
     }
 }
+
+

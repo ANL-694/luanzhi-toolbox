@@ -1499,10 +1499,10 @@ function ThirdPartyToolSection({
         alignItems="stretch"
       >
         {sortedTools.map((tool) => (
-          <ThirdPartyToolCard
-            key={tool.id}
-            tool={tool}
-            initialInstalled={!!customToolPaths[tool.id]}
+          <ThirdPartyToolCard 
+            key={tool.id} 
+            tool={tool} 
+            initialInstalled={!!customToolPaths[tool.id]} 
             categoryLabels={categoryLabels}
             customToolPath={customToolPaths[tool.id]}
             onAddCustomTool={addCustomTool}

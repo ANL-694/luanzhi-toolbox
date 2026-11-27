@@ -55,28 +55,16 @@ fn is_critical_dir(dir: &Path) -> bool {
 
 /// 权威安装目录来源：读取安装器写入注册表的 InstallLocation，
 /// 不再使用 exe 所在目录，避免卸载器被复制/放置到其他软件目录时误删该目录。
-/// require_app_exe=true 时额外要求目录内存在 nexbox.exe（删除内容前的强校验）。
+/// require_app_exe=true 时额外要求目录内存在 luanzhi.exe（删除内容前的强校验）。
 fn resolve_install_dir(require_app_exe: bool) -> Result<std::path::PathBuf, String> {
     let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
-    let reg_paths = [
-        r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\NexBox",
-        r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\NexBox",
-    ];
-
-    let mut location: Option<String> = None;
-    for rp in reg_paths {
-        if let Ok(key) = hklm.open_subkey_with_flags(rp, KEY_READ) {
-            if let Ok(loc) = key.get_value::<String, _>("InstallLocation") {
-                if !loc.trim().is_empty() {
-                    location = Some(loc);
-                    break;
-                }
-            }
-        }
-    }
-
-    let loc =
-        location.ok_or("注册表中未找到 NexBox 安装目录(InstallLocation)，已中止以防误删")?;
+    let reg_path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Luanzhi";
+    let key = hklm
+        .open_subkey_with_flags(reg_path, KEY_READ)
+        .map_err(|_| "注册表中未找到 Luanzhi 安装目录(InstallLocation)，已中止以防误删")?;
+    let loc = key
+        .get_value::<String, _>("InstallLocation")
+        .map_err(|_| "注册表中未找到 Luanzhi 安装目录(InstallLocation)，已中止以防误删")?;
     let dir = Path::new(&loc).to_path_buf();
 
     if !dir.is_dir() {
@@ -85,8 +73,8 @@ fn resolve_install_dir(require_app_exe: bool) -> Result<std::path::PathBuf, Stri
     if is_critical_dir(&dir) {
         return Err("安装目录指向系统关键路径，已中止卸载以防误删".to_string());
     }
-    if require_app_exe && !dir.join("nexbox.exe").is_file() {
-        return Err("安装目录内未检测到 nexbox.exe，已中止卸载以防误删".to_string());
+    if require_app_exe && !dir.join("luanzhi.exe").is_file() {
+        return Err("安装目录内未检测到 luanzhi.exe，已中止卸载以防误删".to_string());
     }
     Ok(dir)
 }
@@ -105,7 +93,7 @@ pub fn get_install_info() -> Result<UninstallInfo, String> {
 #[tauri::command]
 pub fn start_uninstall() -> Result<UninstallProgress, String> {
     let exe_path = std::env::current_exe().map_err(|e| format!("获取路径失败: {}", e))?;
-    // 安装目录以注册表为准，并强制校验目录内确有 nexbox.exe，避免误删其他软件目录
+    // 安装目录以注册表为准，并强制校验目录内确有 luanzhi.exe，避免误删其他软件目录
     let install_dir = resolve_install_dir(true)?;
 
     // 1. Delete all files recursively (except self)
@@ -133,18 +121,18 @@ pub fn start_uninstall() -> Result<UninstallProgress, String> {
 #[tauri::command]
 pub fn self_delete() -> Result<(), String> {
     let exe_path = std::env::current_exe().map_err(|e| format!("获取路径失败: {}", e))?;
-    // 删除目标同样以注册表安装目录为准（此时 nexbox.exe 已被清除，仅做关键目录护栏）
+    // 删除目标同样以注册表安装目录为准（此时 luanzhi.exe 已被清除，仅做关键目录护栏）
     let install_dir = resolve_install_dir(false)?;
 
     let temp_dir = std::env::temp_dir();
-    let vbs_path = temp_dir.join("nexbox_cleanup.vbs");
+    let vbs_path = temp_dir.join("luanzhi_cleanup.vbs");
 
     let exe_str = exe_path.display().to_string();
     let dir_str = install_dir.display().to_string();
 
     let vbs_content = format!(
         r#"Set WMI = GetObject("winmgmts:root\cimv2")
-Set Processes = WMI.ExecQuery("SELECT * FROM Win32_Process WHERE Name='uninstnexbox.exe'")
+Set Processes = WMI.ExecQuery("SELECT * FROM Win32_Process WHERE Name='luanzhi-uninstaller.exe'")
 For Each P In Processes
     P.Terminate()
 Next
@@ -265,50 +253,10 @@ fn get_common_programs_path() -> Option<String> {
 
 fn unregister_uninstall() -> Result<(), String> {
     let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
-    let uninstall_path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\NexBox";
+    let uninstall_path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Luanzhi";
 
     hklm.delete_subkey_all(uninstall_path)
         .map_err(|e| format!("无法删除注册表键: {}", e))?;
 
-    // Also clean up old Inno Setup registry entries
-    cleanup_old_innosetup_registry();
-
     Ok(())
-}
-
-/// Remove leftover Inno Setup uninstall registry entries.
-/// This handles the case where a user installs the new version
-/// over an old INNO installation without the installer catching it.
-fn cleanup_old_innosetup_registry() {
-    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
-
-    let hive_paths = [
-        r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
-        r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
-    ];
-
-    for hive in &hive_paths {
-        if let Ok(uninstall_key) = hklm.open_subkey_with_flags(hive, KEY_ALL_ACCESS) {
-            let to_delete: Vec<String> = uninstall_key
-                .enum_keys()
-                .filter_map(|k| k.ok())
-                .filter(|k| k.ends_with("_is1"))
-                .filter(|key_name| {
-                    if let Ok(subkey) =
-                        uninstall_key.open_subkey_with_flags(key_name, KEY_READ)
-                    {
-                        if let Ok(name) = subkey.get_value::<String, _>("DisplayName") {
-                            return name.contains("新境盒")
-                                || name.to_lowercase().contains("nexbox");
-                        }
-                    }
-                    false
-                })
-                .collect();
-
-            for key_name in &to_delete {
-                let _ = uninstall_key.delete_subkey_all(key_name);
-            }
-        }
-    }
 }

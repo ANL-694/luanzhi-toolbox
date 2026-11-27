@@ -164,8 +164,8 @@ mod bench {
     /// 失败（如系统盘根目录默认拒绝普通用户写入）回退 `Users\Public`。
     fn open_test_file(drive: char, size: u64) -> Result<(File, PathBuf), String> {
         let candidates = [
-            PathBuf::from(format!("{drive}:\\nexbox-disk-speed-test.tmp")),
-            PathBuf::from(format!("{drive}:\\Users\\Public\\nexbox-disk-speed-test.tmp")),
+            PathBuf::from(format!("{drive}:\\luanzhi-disk-speed-test.tmp")),
+            PathBuf::from(format!("{drive}:\\Users\\Public\\luanzhi-disk-speed-test.tmp")),
         ];
         let mut last_err = String::new();
         for path in &candidates {

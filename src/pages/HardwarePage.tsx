@@ -377,7 +377,7 @@ export default function HardwarePage() {
   const adaptiveTitle = useAdaptiveTextColor();
   const { exportReport, isExporting } = useHardwareReportExport();
   const { isOpen: isPawnioModalOpen, onOpen: onPawnioModalOpen, onClose: onPawnioModalClose } = useDisclosure();
-
+  
   const cardBg = useColorModeValue("white", "#111111");
   const headingColor = useColorModeValue("gray.900", "#ffffff");
   const textColor = useColorModeValue("gray.800", "#ffffff");

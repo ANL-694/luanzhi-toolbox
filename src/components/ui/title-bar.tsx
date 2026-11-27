@@ -38,28 +38,28 @@ export function TitleBar() {
 
   useEffect(() => {
     (async () => {
-      // nexbox_search_bar_enabled
-      let sv = await store.get<boolean>("nexbox_search_bar_enabled");
+      // luanzhi_search_bar_enabled
+      let sv = await store.get<boolean>("luanzhi_search_bar_enabled");
       if (sv !== null && sv !== undefined) {
         setSearchBarVisible(sv);
       } else {
-        const ls = localStorage.getItem("nexbox_search_bar_enabled");
+        const ls = localStorage.getItem("luanzhi_search_bar_enabled");
         setSearchBarVisible(ls === null ? true : ls === "true");
       }
-      // nexbox_game_mode_enabled（顶栏游戏模式切换条显示）
-      let gm = await store.get<boolean>("nexbox_game_mode_enabled");
+      // luanzhi_game_mode_enabled（顶栏游戏模式切换条显示）
+      let gm = await store.get<boolean>("luanzhi_game_mode_enabled");
       if (gm !== null && gm !== undefined) {
         setGameModeVisible(gm);
       } else {
-        const ls = localStorage.getItem("nexbox_game_mode_enabled");
+        const ls = localStorage.getItem("luanzhi_game_mode_enabled");
         setGameModeVisible(ls === null ? true : ls === "true");
       }
-      // nexbox_nav_position
-      let nv = await store.get<string>("nexbox_nav_position");
+      // luanzhi_nav_position
+      let nv = await store.get<string>("luanzhi_nav_position");
       if (nv === "top" || nv === "left") {
         setNavPosition(nv);
       } else {
-        const ls = localStorage.getItem("nexbox_nav_position");
+        const ls = localStorage.getItem("luanzhi_nav_position");
         setNavPosition(ls === "top" ? "top" : "left");
       }
     })();
@@ -103,9 +103,9 @@ export function TitleBar() {
   const closeBehaviorRef = useRef<string>("ask");
   useEffect(() => {
     (async () => {
-      let cb = await store.get<string>("nexbox_close_behavior");
+      let cb = await store.get<string>("luanzhi_close_behavior");
       if (!cb) {
-        cb = localStorage.getItem("nexbox_close_behavior") || "ask";
+        cb = localStorage.getItem("luanzhi_close_behavior") || "ask";
       }
       closeBehaviorRef.current = cb;
     })();
@@ -185,8 +185,8 @@ export function TitleBar() {
 
   const performMinimizeToTray = async (savePreference: boolean = false) => {
     if (savePreference) {
-      localStorage.setItem("nexbox_close_behavior", "minimize");
-      await store.set("nexbox_close_behavior", "minimize");
+      localStorage.setItem("luanzhi_close_behavior", "minimize");
+      await store.set("luanzhi_close_behavior", "minimize");
       await store.save();
       closeBehaviorRef.current = "minimize";
     }
@@ -200,8 +200,8 @@ export function TitleBar() {
 
   const performClose = async (savePreference: boolean = false) => {
     if (savePreference) {
-      localStorage.setItem("nexbox_close_behavior", "close");
-      await store.set("nexbox_close_behavior", "close");
+      localStorage.setItem("luanzhi_close_behavior", "close");
+      await store.set("luanzhi_close_behavior", "close");
       await store.save();
       closeBehaviorRef.current = "close";
     }

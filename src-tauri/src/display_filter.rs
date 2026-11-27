@@ -1440,7 +1440,7 @@ fn get_binaries_root_dir() -> Result<PathBuf, String> {
 fn get_writable_binaries_dir() -> Result<PathBuf, String> {
     let path = dirs::data_local_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("NexBox")
+        .join("Luanzhi")
         .join("resources")
         .join("binaries");
     fs::create_dir_all(&path).map_err(|e| format!("无法创建滤镜工具目录: {}", e))?;
@@ -1501,22 +1501,22 @@ fn get_tool_path(tool_name: &str) -> Result<PathBuf, String> {
 }
 
 /// Get the path to a builtin ICC preset file.
-/// Also tries the filename without the "NexBox_" prefix (build output may strip it).
+/// Also tries the filename without the "Luanzhi_" prefix (build output may strip it).
 fn get_builtin_icc_path(preset_filename: &str) -> Result<PathBuf, String> {
     // Try exact filename first
     if let Some(path) = try_find_icc_file(preset_filename) {
         return Ok(path);
     }
 
-    // If not found and name starts with "NexBox_", try without the prefix
-    if let Some(stripped) = preset_filename.strip_prefix("NexBox_") {
+    // If not found and name starts with "Luanzhi_", try without the prefix
+    if let Some(stripped) = preset_filename.strip_prefix("Luanzhi_") {
         if let Some(path) = try_find_icc_file(stripped) {
-            log::info!("get_builtin_icc_path: found '{}' (without NexBox_ prefix)", stripped);
+            log::info!("get_builtin_icc_path: found '{}' (without Luanzhi_ prefix)", stripped);
             return Ok(path);
         }
     }
 
-    Err(format!("找不到内置 ICC 预设文件: {} (也尝试过不带 NexBox_ 前缀)", preset_filename))
+    Err(format!("找不到内置 ICC 预设文件: {} (也尝试过不带 Luanzhi_ 前缀)", preset_filename))
 }
 
 fn try_find_icc_file(filename: &str) -> Option<PathBuf> {
@@ -1587,7 +1587,7 @@ fn apply_icc_via_xcalib(icc_path: &Path, display_index: usize) -> Result<(), Str
 /// Get the temp ICC path for custom filter.
 fn get_temp_icc_path(display_index: usize, label: &str) -> PathBuf {
     let config_dir = dirs::config_dir().unwrap_or_else(|| PathBuf::from("."));
-    let temp_dir = config_dir.join("NexBox").join("temp");
+    let temp_dir = config_dir.join("Luanzhi").join("temp");
     let _ = fs::create_dir_all(&temp_dir);
     let sequence = TEMP_ICC_SEQUENCE.fetch_add(1, Ordering::Relaxed);
     temp_dir.join(format!("{}_display_{}_{}.icc", label, display_index, sequence))
@@ -1741,7 +1741,7 @@ impl Default for CustomFilterSettings {
 static CUSTOM_SETTINGS: Mutex<Option<HashMap<usize, CustomFilterSettings>>> = Mutex::new(None);
 
 fn get_settings_file_path() -> PathBuf {
-    dirs::config_dir().unwrap_or_else(|| PathBuf::from(".")).join("NexBox").join("filter-settings.json")
+    dirs::config_dir().unwrap_or_else(|| PathBuf::from(".")).join("Luanzhi").join("filter-settings.json")
 }
 
 // ─── Filter state persistence (survives app restart) ───
@@ -1773,7 +1773,7 @@ fn save_all_filter_states() {
     ensure_display_states();
     let lock = DISPLAY_STATES.lock().unwrap();
     let states = lock.as_ref().unwrap();
-
+    
     let mut data: HashMap<usize, PersistentFilterState> = HashMap::new();
     for (i, mtx) in states.iter().enumerate() {
         let s = mtx.lock().unwrap();
@@ -1798,7 +1798,7 @@ fn save_all_filter_states() {
 
     let path = get_settings_file_path();
     if let Some(parent) = path.parent() { let _ = fs::create_dir_all(parent); }
-
+    
     let string_map: HashMap<String, &PersistentFilterState> = data.iter().map(|(k, v)| (k.to_string(), v)).collect();
     let mut existing: serde_json::Value = if path.exists() {
         fs::read_to_string(&path).ok().and_then(|c| serde_json::from_str(&c).ok()).unwrap_or(serde_json::json!({}))
@@ -2317,7 +2317,7 @@ fn build_icc_profile(ramp: &[[u16; 256]; 3], description: &str) -> Vec<u8> {
 
     // cprt
     { let mut d = Vec::new(); d.extend_from_slice(b"text"); d.extend_from_slice(&[0u8; 4]);
-      d.extend_from_slice(b"NexBox Exported ICC Profile\0"); pad_to_4(&mut d);
+      d.extend_from_slice(b"Luanzhi Exported ICC Profile\0"); pad_to_4(&mut d);
       blocks.push((*b"cprt", d)); }
 
     // wtpt
@@ -2411,7 +2411,7 @@ pub struct IccImportResult { pub success: bool, pub message: String, pub preset:
 static ICC_PRESETS: Mutex<Option<Vec<IccPreset>>> = Mutex::new(None);
 
 fn get_icc_file_path() -> PathBuf {
-    dirs::config_dir().unwrap_or_else(|| PathBuf::from(".")).join("NexBox").join("icc_presets.json")
+    dirs::config_dir().unwrap_or_else(|| PathBuf::from(".")).join("Luanzhi").join("icc_presets.json")
 }
 
 fn load_icc_presets_from_file() -> Vec<IccPreset> {
@@ -2470,10 +2470,10 @@ fn load_builtin_icc_preset_infos() -> Vec<IccPresetInfo> {
                 if path.extension().and_then(|e| e.to_str()).map(|e| e.eq_ignore_ascii_case("icc") || e.eq_ignore_ascii_case("icm")).unwrap_or(false) {
                     if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
                         // Skip preset ICCs that already appear in the filter preset grid.
-                        // - NexBox_*：参数化内置预设（鲜艳、电影、去曝光Pro 等）
+                        // - Luanzhi_*：参数化内置预设（鲜艳、电影、去曝光Pro 等）
                         // - ChampionN：冠军调试系列预设（champion-N）
                         // 这两类都已在「滤镜预设」区域展示，避免在 ICC 区域重复出现。
-                        if stem.starts_with("NexBox_") || stem.starts_with("Champion") {
+                        if stem.starts_with("Luanzhi_") || stem.starts_with("Champion") {
                             continue;
                         }
                         let description = format!("内置 ICC 预设: {}", stem);
@@ -2495,7 +2495,7 @@ fn load_builtin_icc_preset_infos() -> Vec<IccPresetInfo> {
 
 /// Get the file path for a builtin ICC preset by its filename.
 fn get_builtin_icc_filename(preset_id: &str) -> Option<String> {
-    // preset_id format: "builtin_NexBox_游戏"
+    // preset_id format: "builtin_Luanzhi_游戏"
     let filename = preset_id.strip_prefix("builtin_")?;
     Some(format!("{}.icc", filename))
 }
@@ -2521,7 +2521,7 @@ pub struct UserFilterPresetInfo {
 static USER_FILTER_PRESETS: Mutex<Option<Vec<UserFilterPreset>>> = Mutex::new(None);
 
 fn get_user_filter_presets_file_path() -> PathBuf {
-    dirs::config_dir().unwrap_or_else(|| PathBuf::from(".")).join("NexBox").join("user-filter-presets.json")
+    dirs::config_dir().unwrap_or_else(|| PathBuf::from(".")).join("Luanzhi").join("user-filter-presets.json")
 }
 
 fn load_user_filter_presets_from_file() -> Vec<UserFilterPreset> {
@@ -2753,7 +2753,7 @@ pub async fn download_icc_tools(window: Window) -> Result<String, String> {
         .map_err(|e| format!("下载滤镜工具包失败: {}", e))?;
     let total = response.content_length().unwrap_or(0);
 
-    let tmp_zip = std::env::temp_dir().join(format!("nexbox_icc_tools_{}.zip", uuid::Uuid::new_v4()));
+    let tmp_zip = std::env::temp_dir().join(format!("luanzhi_icc_tools_{}.zip", uuid::Uuid::new_v4()));
     let _ = fs::remove_file(&tmp_zip);
     let mut file = fs::File::create(&tmp_zip).map_err(|e| format!("创建临时文件失败: {}", e))?;
     {
@@ -2908,7 +2908,7 @@ impl<'a> DisplayOps<'a> {
                     .with_state(idx, |s| s.icc_ramp.clone())
                     .ok_or_else(|| format!("apply_filter[{}]: 显示器状态不存在，已拒绝操作", idx))?
                 {
-                    let icc_data = build_icc_profile(&ramp, "NexBox ICC Preset");
+                    let icc_data = build_icc_profile(&ramp, "Luanzhi ICC Preset");
                     let temp_icc = get_temp_icc_path(idx, "icc_reapply");
                     if let Err(e) = fs::write(&temp_icc, &icc_data) {
                         log::error!("apply_filter_to_display[{}]: failed to write temp ICC: {}", idx, e);
@@ -2942,7 +2942,7 @@ impl<'a> DisplayOps<'a> {
         let mut ramp = build_gamma_ramp(temperature, brightness, contrast, saturation, mode_enum, custom_gamma);
         // 暗部增强：在参数化 ramp 之上做暗部提亮/压暗后处理
         apply_shadow_lift(&mut ramp, shadow);
-        let icc_data = build_icc_profile(&ramp, "NexBox Custom Filter");
+        let icc_data = build_icc_profile(&ramp, "Luanzhi Custom Filter");
         fs::write(&temp_icc, &icc_data).map_err(|e| format!("无法写入临时 ICC 文件: {}", e))?;
         self.apply_generated_icc(idx, &temp_icc).map(RunResult::Executed)
     }
@@ -2971,7 +2971,7 @@ impl<'a> DisplayOps<'a> {
         }
         let composed = compose_ramps(&ramps);
         let temp_icc = get_temp_icc_path(idx, "filter_stack");
-        let icc_data = build_icc_profile(&composed, "NexBox Filter Stack");
+        let icc_data = build_icc_profile(&composed, "Luanzhi Filter Stack");
         fs::write(&temp_icc, &icc_data).map_err(|e| format!("无法写入临时 ICC 文件: {}", e))?;
         self.apply_generated_icc(idx, &temp_icc).map(RunResult::Executed)
     }
@@ -3347,26 +3347,26 @@ pub async fn get_filter_presets() -> Result<Vec<FilterPreset>, String> {
 /// Map a parametric preset id to its corresponding builtin ICC filename.
 fn preset_id_to_builtin_icc(preset_id: &str) -> Option<String> {
     match preset_id {
-        "de-exposure-pro" => Some("NexBox_DeExposurePro.icc".to_string()),
-        "vivid" => Some("NexBox_Vivid.icc".to_string()),
-        "movie" => Some("NexBox_Movie.icc".to_string()),
-        "highlight" => Some("NexBox_Highlight.icc".to_string()),
-        "soft" => Some("NexBox_Soft.icc".to_string()),
-        "gaming" => Some("NexBox_Game.icc".to_string()),
-        "reading" => Some("NexBox_Reading.icc".to_string()),
-        "de-exposure" => Some("NexBox_DeExposure.icc".to_string()),
-        "shadow-boost" => Some("NexBox_ShadowBoost.icc".to_string()),
-        "dam-contrast" => Some("NexBox_LowerContrast.icc".to_string()),
-        "aerospace" => Some("NexBox_Aerospace.icc".to_string()),
-        "whiter" => Some("NexBox_White.icc".to_string()),
-        "bluish" => Some("NexBox_Blue.icc".to_string()),
-        "cool-tone" => Some("NexBox_OriginalCool.icc".to_string()),
-        "delta-super" => Some("NexBox_DeltaSuper.icc".to_string()),
-        "delta-a" => Some("NexBox_DeltaA.icc".to_string()),
-        "delta-b" => Some("NexBox_DeltaB.icc".to_string()),
-        "delta-c" => Some("NexBox_DeltaC.icc".to_string()),
-        "delta-d" => Some("NexBox_DeltaD.icc".to_string()),
-        "delta-e" => Some("NexBox_DeltaE.icc".to_string()),
+        "de-exposure-pro" => Some("Luanzhi_DeExposurePro.icc".to_string()),
+        "vivid" => Some("Luanzhi_Vivid.icc".to_string()),
+        "movie" => Some("Luanzhi_Movie.icc".to_string()),
+        "highlight" => Some("Luanzhi_Highlight.icc".to_string()),
+        "soft" => Some("Luanzhi_Soft.icc".to_string()),
+        "gaming" => Some("Luanzhi_Game.icc".to_string()),
+        "reading" => Some("Luanzhi_Reading.icc".to_string()),
+        "de-exposure" => Some("Luanzhi_DeExposure.icc".to_string()),
+        "shadow-boost" => Some("Luanzhi_ShadowBoost.icc".to_string()),
+        "dam-contrast" => Some("Luanzhi_LowerContrast.icc".to_string()),
+        "aerospace" => Some("Luanzhi_Aerospace.icc".to_string()),
+        "whiter" => Some("Luanzhi_White.icc".to_string()),
+        "bluish" => Some("Luanzhi_Blue.icc".to_string()),
+        "cool-tone" => Some("Luanzhi_OriginalCool.icc".to_string()),
+        "delta-super" => Some("Luanzhi_DeltaSuper.icc".to_string()),
+        "delta-a" => Some("Luanzhi_DeltaA.icc".to_string()),
+        "delta-b" => Some("Luanzhi_DeltaB.icc".to_string()),
+        "delta-c" => Some("Luanzhi_DeltaC.icc".to_string()),
+        "delta-d" => Some("Luanzhi_DeltaD.icc".to_string()),
+        "delta-e" => Some("Luanzhi_DeltaE.icc".to_string()),
         // 冠军调试系列：champion-N → ChampionN.icc（位于 resources/icc-presets/）
         // 文件名必须保持纯 ASCII：中文名在资源打包/路径解析环节会失效。
         _ => {
@@ -3430,7 +3430,7 @@ fn preset_id_to_ramp(id: &str) -> Option<[[u16; 256]; 3]> {
             ));
         }
     }
-    // 1b. 内置 ICC 文件 id（形如 builtin_NexBox_*，来自单选预设/重置应用后的 active_icc_id）
+    // 1b. 内置 ICC 文件 id（形如 builtin_Luanzhi_*，来自单选预设/重置应用后的 active_icc_id）
     if let Some(stem) = id.strip_prefix("builtin_") {
         let icc_filename = format!("{}.icc", stem);
         if let Ok(icc_path) = get_builtin_icc_path(&icc_filename) {
@@ -3844,7 +3844,7 @@ pub fn init_session_watch() {
             return;
         }
 
-        let class_name = w!("NexBoxSessionWatch");
+        let class_name = w!("LuanzhiSessionWatch");
         let wnd_class = WNDCLASSW {
             style: 0,
             lpfnWndProc: Some(session_watch_proc),
@@ -3866,7 +3866,7 @@ pub fn init_session_watch() {
         let hwnd: HWND = CreateWindowExW(
             0,
             class_name,
-            w!("NexBox Session Watch"),
+            w!("Luanzhi Session Watch"),
             WS_POPUP,
             0,
             0,
@@ -4038,10 +4038,10 @@ pub async fn export_custom_filter(display_index: Option<usize>) -> Result<Option
 
         let mut ramp = build_gamma_ramp(settings.temperature, settings.brightness, settings.contrast, settings.saturation, FilterMode::Normal, Some((settings.r_gamma, settings.g_gamma, settings.b_gamma)));
         apply_shadow_lift(&mut ramp, settings.shadow);
-        let default_name = "NexBox_Custom.icc";
+        let default_name = "Luanzhi_Custom.icc";
         let result = rfd::FileDialog::new().set_title("导出自定义滤镜为 ICC").add_filter("ICC 文件", &["icc", "icm"]).set_file_name(default_name).save_file();
         let path = match result { Some(p) => p, None => return Ok(None) };
-        let icc_data = build_icc_profile(&ramp, "NexBox Custom Filter");
+        let icc_data = build_icc_profile(&ramp, "Luanzhi Custom Filter");
         fs::write(&path, &icc_data).map_err(|e| format!("无法保存文件: {}", e))?;
         log::info!("Custom ICC exported: {} ({} bytes)", path.display(), icc_data.len());
         Ok(path.to_str().map(|s| s.to_string()))
@@ -4366,7 +4366,7 @@ pub async fn export_preset_as_icc(preset_id: String) -> Result<Option<String>, S
         let mode = FilterMode::from_i32(preset.mode);
         let ramp = build_gamma_ramp(preset.temperature, preset.brightness, preset.contrast, preset.saturation, mode, None);
 
-        let default_name = format!("NexBox_{}.icc", preset.name);
+        let default_name = format!("Luanzhi_{}.icc", preset.name);
         let result = rfd::FileDialog::new()
             .set_title("保存 ICC 色彩配置文件")
             .add_filter("ICC 文件", &["icc", "icm"])
@@ -4374,7 +4374,7 @@ pub async fn export_preset_as_icc(preset_id: String) -> Result<Option<String>, S
             .save_file();
         let path = match result { Some(p) => p, None => return Ok(None) };
 
-        let description = format!("NexBox {} Filter", preset.name);
+        let description = format!("Luanzhi {} Filter", preset.name);
         let icc_data = build_icc_profile(&ramp, &description);
         fs::write(&path, &icc_data).map_err(|e| format!("无法保存文件: {}", e))?;
         log::info!("ICC profile exported: {} ({} bytes) from preset '{}'", path.display(), icc_data.len(), preset.name);
@@ -5791,7 +5791,7 @@ mod coordination_tests {
     // 场景：合法 vcgt（formula=0, 3×256×u16）→ 解析成功，ramp 为 vcgt 值。
     #[test]
     fn icc_valid_vcgt_parses() {
-        let dir = std::env::temp_dir().join("nexbox_icc_test_valid");
+        let dir = std::env::temp_dir().join("luanzhi_icc_test_valid");
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("valid_vcgt.icc");
         let vcgt = make_vcgt_ramp(0x0102);
@@ -5806,7 +5806,7 @@ mod coordination_tests {
     // 不报错。这是**当前导入行为**；未来校准写屏是否允许该回退需独立策略（未批准）。
     #[test]
     fn icc_unsupported_vcgt_falls_back_to_trc() {
-        let dir = std::env::temp_dir().join("nexbox_icc_test_fb");
+        let dir = std::env::temp_dir().join("luanzhi_icc_test_fb");
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("fallback.icc");
         // 非支持 vcgt：formula_type=1。
@@ -5856,7 +5856,7 @@ mod coordination_tests {
     // 场景：缺失校准标签（无 vcgt 无 TRC）→ 报错，不静默生成效果。
     #[test]
     fn icc_missing_calibration_tags_errors() {
-        let dir = std::env::temp_dir().join("nexbox_icc_test_missing");
+        let dir = std::env::temp_dir().join("luanzhi_icc_test_missing");
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("missing.icc");
         // 仅一个无关标签（如 desc），无 vcgt/TRC。
@@ -5880,7 +5880,7 @@ mod coordination_tests {
     // 场景：截断数据（vcgt 数据不足）→ 报错或回退，不 panic。
     #[test]
     fn icc_truncated_vcgt_no_panic() {
-        let dir = std::env::temp_dir().join("nexbox_icc_test_trunc");
+        let dir = std::env::temp_dir().join("luanzhi_icc_test_trunc");
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("truncated.icc");
         // vcgt 声明 3×256×u16 但数据不足。

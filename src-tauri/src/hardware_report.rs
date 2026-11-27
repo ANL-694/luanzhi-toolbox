@@ -58,7 +58,7 @@ pub struct RecordingStatus {
 
 fn data_dir() -> PathBuf {
     let base = dirs::data_local_dir().unwrap_or_else(|| PathBuf::from("."));
-    base.join("NexBox")
+    base.join("Luanzhi")
 }
 
 fn data_file_path() -> PathBuf {

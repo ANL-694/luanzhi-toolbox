@@ -3,7 +3,7 @@
 // 本文件源自 FluxDown 项目: https://github.com/zerx-lab/FluxDown
 // 原始路径: native/engine/src/segment_coordinator.rs
 // 许可证: GNU Affero General Public License v3.0 (AGPL-3.0)
-// 依据 GPL-3.0 第 13 条并入 NexBox(GPL-3.0);对本文件的修改须继续以
+// 依据 GPL-3.0 第 13 条并入 Luanzhi(GPL-3.0);对本文件的修改须继续以
 // AGPL-3.0 授权并保留本声明。上游提交哈希以 FluxDown-main 快照为准。
 // ===========================================================================
 //! IDM-style dynamic segment coordinator.
@@ -450,7 +450,7 @@ const MAX_SEGMENTS: i32 = 64;
 // 存活 worker 数，与预切分段数解耦（段只是 worker 的工作队列）。
 
 /// 启动时的初始并发连接数（ramp-up 起点）。
-/// NexBox 偏差（上游 2）：对齐 IDM 的体验——容忍型服务器不必从零爬坡，
+/// Luanzhi 偏差（上游 2）：对齐 IDM 的体验——容忍型服务器不必从零爬坡，
 /// 首个评估窗即可观察 4 连接的真实基线；惩罚型服务器由 collapse 回滚
 /// （0.65 判据）+ 域名 cap 记忆兜底，起步即 4 的额外风险有限。
 const RAMP_INITIAL_WORKERS: usize = 4;
@@ -503,7 +503,7 @@ const RANGE_FAMILY_DISCARD_MAX: i64 = 8 * 1024 * 1024;
 
 /// 扩容有效判据：扩容后窗口吞吐 >= 扩容前吞吐 × 此系数才继续扩容，
 /// 否则冻结（新增连接没有带来净收益，继续加只会触发服务器风控）。
-/// NexBox 偏差（上游 1.05）：国内大量服务器对每条连接施加令牌桶限速——
+/// Luanzhi 偏差（上游 1.05）：国内大量服务器对每条连接施加令牌桶限速——
 /// 新连接建立时的突发额度会让紧随其后的 2s 评估窗虚高，1.05 判据被
 /// 突发噪声骗过、一路爬进惩罚区。提高到 1.25 要求"持续显著增益"
 /// 才继续扩容，代价是甜点估计略保守（可接受：宁少勿罚）。
@@ -514,7 +514,7 @@ const RAMP_IMPROVE_FACTOR: f64 = 1.25;
 /// 不够的——被惩罚的规模会一直跑到任务结束。处置：回滚到扩容前规模（多余
 /// worker 完成当前段后自然退休，进行中的连接绝不取消），并把回滚后的规模
 /// 记入域名连接上限缓存，同域名后续任务直接以该值起步。
-/// 上游 0.5 面向"数量级级"惩罚（实测 59 MB/s -> 2 MB/s）；NexBox 偏差
+/// 上游 0.5 面向"数量级级"惩罚（实测 59 MB/s -> 2 MB/s）；Luanzhi 偏差
 /// （0.65）：国内服务器更常见的是温和的比例掐流（-30%~-50%），0.5 永远
 /// 触不到回滚，只能 Freeze 在被惩罚规模。0.65 可捕获这类温和惩罚并回滚
 /// + 记忆，误触发风险由 IMPROVE_FACTOR 同步收紧兜底。
@@ -1712,8 +1712,8 @@ pub async fn run_coordinated_download(
     let mut allowed_workers = initial_allowed_workers(worker_cap, domain_conn_hint(url));
     // 慢启动宽限窗计数：扩容后的第一个评估窗被新连接 TCP slow-start/TLS
     // 握手拖累，直接拿它判定扩容效果会系统性低估、偏向冻结在低并发
-    // （NexBox 偏差，上游无此机制——上游以 1.05 宽判据吸收该偏差，
-    // NexBox 收紧到 1.25 后必须补宽限窗才能两全）。
+    // （Luanzhi 偏差，上游无此机制——上游以 1.05 宽判据吸收该偏差，
+    // Luanzhi 收紧到 1.25 后必须补宽限窗才能两全）。
     let mut ramp_warmup_ticks: u32 = 0;
     if allowed_workers > RAMP_INITIAL_WORKERS {
         log_info!(
@@ -2860,7 +2860,7 @@ pub async fn run_coordinated_download(
                                     // 多余 worker 完成当前段后经 Done 派工的额度检查
                                     // 自然退休；进行中的连接与已下数据零丢弃。
                                     //
-                                    // NexBox 偏差（上游无条件记忆）：域名 cap 持久化
+                                    // Luanzhi 偏差（上游无条件记忆）：域名 cap 持久化
                                     // 必须有【服务器拒绝类证据】佐证（403/429 拒绝
                                     // strike 或连接敏感信号）。纯吞吐崩塌不再写缓存——
                                     // 瓶颈链路上有其它下载器（IDM/浏览器/另一任务）
@@ -5204,7 +5204,7 @@ mod tests {
     }
 
     /// 恰在崩塌线上（等于 前值 × COLLAPSE_FACTOR）判 Freeze——回滚只留给明确信号。
-    /// NexBox 偏差：COLLAPSE_FACTOR 由 0.5 收紧为 0.65，边界值随之移动；
+    /// Luanzhi 偏差：COLLAPSE_FACTOR 由 0.5 收紧为 0.65，边界值随之移动；
     /// 断言改为以常量为基准的相对表达，避免再与具体数值耦合。
     #[test]
     fn ramp_verdict_boundary_is_freeze() {

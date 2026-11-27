@@ -1,4 +1,4 @@
-//! nx-dl-engine —— NexBox 多线程下载加速引擎。
+//! nx-dl-engine —— Luanzhi 多线程下载加速引擎。
 //!
 //! 核心算法逐字搬运自 FluxDown（AGPL-3.0，https://github.com/zerx-lab/FluxDown），
 //! 依据 GPL-3.0 §13 并入本项目；所有带 NOTICE 头的文件修改须继续遵守 AGPL-3.0。

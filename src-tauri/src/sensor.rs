@@ -58,7 +58,7 @@ fn normalize_sensor_values(response: &mut SensorsResponse) {
     }
 }
 
-/// 管道桥接：管理 NexBoxMonitor 子进程的 stdin/stdout
+/// 管道桥接：管理 LuanzhiMonitor 子进程的 stdin/stdout
 pub struct SensorBridge {
     child: Child,
     reader: BufReader<std::process::ChildStdout>,
@@ -70,14 +70,14 @@ pub struct SensorBridge {
 
 impl SensorBridge {
     /// 发送读取命令，返回传感器数据。
-    /// 读取带超时保护：NexBoxMonitor 子进程若卡死/不响应，会在超时后返回错误，
+    /// 读取带超时保护：LuanzhiMonitor 子进程若卡死/不响应，会在超时后返回错误，
     /// 由调用方决定是否强制重启子进程，避免管道阻塞导致全局互斥锁被永久占用。
     pub fn read_sensors(&mut self) -> Result<SensorsResponse, String> {
         // 子进程刚启动时 LHML 仍在初始化（通常需 2~4 秒），
         // 此时发命令会卡满 8 秒管道超时。启动早期直接快速失败，
         // 让调用方（如硬件信息采集）立即返回静态数据，避免阻塞启动。
         if self.started_at.elapsed() < std::time::Duration::from_secs(5) {
-            return Err("NexBoxMonitor 传感器尚未就绪".to_string());
+            return Err("LuanzhiMonitor 传感器尚未就绪".to_string());
         }
 
         // 发送命令
@@ -139,7 +139,7 @@ impl SensorBridge {
                 // 如果失败，检查是否是子进程报错 JSON（{"error":"..."}）
                 if let Ok(err_obj) = serde_json::from_str::<serde_json::Value>(line) {
                     if let Some(err_msg) = err_obj.get("error").and_then(|v| v.as_str()) {
-                        return Err(format!("NexBoxMonitor 子进程报错: {}", err_msg));
+                        return Err(format!("LuanzhiMonitor 子进程报错: {}", err_msg));
                     }
                 }
                 Err(format!("解析传感器JSON失败: {}", line))
@@ -165,7 +165,7 @@ impl SensorBridge {
                 Ok(Some(_)) => break,
                 Ok(None) => {
                     if start.elapsed() > std::time::Duration::from_secs(3) {
-                        log::warn!("NexBoxMonitor 子进程未在 3s 内退出，强制终止");
+                        log::warn!("LuanzhiMonitor 子进程未在 3s 内退出，强制终止");
                         let _ = self.child.kill();
                         let _ = self.child.wait();
                         break;
@@ -173,7 +173,7 @@ impl SensorBridge {
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }
                 Err(e) => {
-                    log::warn!("等待 NexBoxMonitor 退出出错: {}", e);
+                    log::warn!("等待 LuanzhiMonitor 退出出错: {}", e);
                     let _ = self.child.kill();
                     break;
                 }
@@ -222,7 +222,7 @@ fn wait_pipe_readable(
 pub static SENSOR_BRIDGE: Mutex<Option<SensorBridge>> = Mutex::new(None);
 
 /// LHML 是否至少成功读取过一次传感器。
-/// 静态硬件缓存用它判断 NexBoxMonitor 是否已就绪：
+/// 静态硬件缓存用它判断 LuanzhiMonitor 是否已就绪：
 /// 未就绪时构建的 GPU 列表可能是 WMI 兜底/NVML 单来源，不写入缓存，等就绪后重建。
 pub static LHM_EVER_SUCCEEDED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
@@ -238,16 +238,16 @@ pub static SENSOR_CHILD_EXE_PATH: std::sync::Mutex<Option<std::path::PathBuf>> =
 pub fn start_sensor_process(app: &App) {
     match spawn_sensor() {
         Ok(Some(bridge)) => {
-            log::info!("已启动 NexBoxMonitor 子进程 (pid={})", bridge.child.id());
+            log::info!("已启动 LuanzhiMonitor 子进程 (pid={})", bridge.child.id());
             *SENSOR_BRIDGE.lock().unwrap() = Some(bridge);
             app.manage(SensorChild(Mutex::new(None))); // 保持兼容
         }
         Ok(None) => {
-            log::info!("NexBoxMonitor 未找到，跳过启动");
+            log::info!("LuanzhiMonitor 未找到，跳过启动");
             app.manage(SensorChild(Mutex::new(None)));
         }
         Err(e) => {
-            log::warn!("启动 NexBoxMonitor 失败: {e}");
+            log::warn!("启动 LuanzhiMonitor 失败: {e}");
             app.manage(SensorChild(Mutex::new(None)));
         }
     }
@@ -273,7 +273,7 @@ pub fn stop_sensor_process(app: &AppHandle) {
 
     // 关闭新的 SensorBridge
     if let Some(mut bridge) = SENSOR_BRIDGE.lock().unwrap().take() {
-        log::info!("正在关闭 NexBoxMonitor 子进程 (pid={})", bridge.child.id());
+        log::info!("正在关闭 LuanzhiMonitor 子进程 (pid={})", bridge.child.id());
         bridge.shutdown();
     }
 }
@@ -411,34 +411,34 @@ pub fn read_lhm_sensors() -> Result<SensorsResponse, String> {
                 let attempts = RESTART_ATTEMPT_COUNT.load(std::sync::atomic::Ordering::Relaxed);
 
                 if attempts >= MAX_RESTART_ATTEMPTS {
-                    log::warn!("NexBoxMonitor 子进程已退出，但已连续重启失败 {attempts} 次，放弃自动重启");
+                    log::warn!("LuanzhiMonitor 子进程已退出，但已连续重启失败 {attempts} 次，放弃自动重启");
                     *guard = None;
-                    return Err("NexBoxMonitor 连续崩溃，已禁用".to_string());
+                    return Err("LuanzhiMonitor 连续崩溃，已禁用".to_string());
                 }
 
                 if now - last < RESTART_COOLDOWN_SECS {
                     log::warn!(
-                        "NexBoxMonitor 子进程已退出，冷却中（距上次重启 {}s，需等待 {}s）",
+                        "LuanzhiMonitor 子进程已退出，冷却中（距上次重启 {}s，需等待 {}s）",
                         now - last,
                         RESTART_COOLDOWN_SECS - (now - last)
                     );
                     *guard = None;
-                    return Err(format!("NexBoxMonitor 冷却中，请稍后重试"));
+                    return Err(format!("LuanzhiMonitor 冷却中，请稍后重试"));
                 }
 
-                log::warn!("NexBoxMonitor 子进程已退出，尝试重启（第 {} 次）...", attempts + 1);
+                log::warn!("LuanzhiMonitor 子进程已退出，尝试重启（第 {} 次）...", attempts + 1);
                 *guard = None;
                 LAST_RESTART_TIME.store(now, std::sync::atomic::Ordering::Relaxed);
                 RESTART_ATTEMPT_COUNT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 drop(guard);
                 match spawn_sensor() {
                     Ok(Some(new_bridge)) => {
-                        log::info!("NexBoxMonitor 重启成功 (pid={})", new_bridge.child.id());
+                        log::info!("LuanzhiMonitor 重启成功 (pid={})", new_bridge.child.id());
                         RESTART_ATTEMPT_COUNT.store(0, std::sync::atomic::Ordering::Relaxed);
                         *SENSOR_BRIDGE.lock().unwrap() = Some(new_bridge);
                         return Err("子进程已重启，请重试".to_string());
                     }
-                    _ => return Err("NexBoxMonitor 不可用".to_string()),
+                    _ => return Err("LuanzhiMonitor 不可用".to_string()),
                 }
             }
             // 重启成功或进程正常，重置计数
@@ -448,14 +448,14 @@ pub fn read_lhm_sensors() -> Result<SensorsResponse, String> {
                 Err(e) => {
                     // 子进程卡死（读取超时）/ 空响应 / EOF：强制重启，避免管道阻塞导致永久无数据
                     if e.contains("超时") || e.contains("空响应") || e.contains("EOF") {
-                        log::warn!("NexBoxMonitor 读取异常，强制重启子进程: {e}");
+                        log::warn!("LuanzhiMonitor 读取异常，强制重启子进程: {e}");
                         let _ = bridge.child.kill();
                         let _ = bridge.child.wait();
                         // 清空 bridge，让下次调用重新拉起子进程
                         *guard = None;
                         RESTART_ATTEMPT_COUNT.store(0, std::sync::atomic::Ordering::Relaxed);
                         LAST_RESTART_TIME.store(0, std::sync::atomic::Ordering::Relaxed);
-                        return Err(format!("NexBoxMonitor 读取异常，已重启子进程: {e}"));
+                        return Err(format!("LuanzhiMonitor 读取异常，已重启子进程: {e}"));
                     }
                     return Err(e);
                 }
@@ -475,17 +475,17 @@ pub fn read_lhm_sensors() -> Result<SensorsResponse, String> {
             drop(guard);
             match spawn_sensor() {
                 Ok(Some(bridge)) => {
-                    log::info!("延迟启动 NexBoxMonitor (pid={})", bridge.child.id());
+                    log::info!("延迟启动 LuanzhiMonitor (pid={})", bridge.child.id());
                     *SENSOR_BRIDGE.lock().unwrap() = Some(bridge);
                     Err("子进程已启动，请重试".to_string())
                 }
-                _ => Err("NexBoxMonitor 不可用".to_string()),
+                _ => Err("LuanzhiMonitor 不可用".to_string()),
             }
         }
     }
 }
 
-/// 查找 NexBoxMonitor.exe 路径
+/// 查找 LuanzhiMonitor.exe 路径
 fn find_monitor_exe() -> Option<std::path::PathBuf> {
     // 获取 exe 所在目录作为基准
     let exe_dir = std::env::current_exe()
@@ -494,18 +494,18 @@ fn find_monitor_exe() -> Option<std::path::PathBuf> {
         .map(|p| p.to_path_buf())
         .unwrap_or(std::path::PathBuf::from("."));
 
-    let exe_name = "NexBoxMonitor.exe";
+    let exe_name = "LuanzhiMonitor.exe";
 
     // 定义所有要探测的候选路径生成器
     // 参数 base: 基准目录, sub: 子路径后缀
     let candidates: Vec<std::path::PathBuf> = {
         let mut list = Vec::new();
         let suffixes = [
-            // 方案A: 安装版 — {app}/monitor/NexBoxMonitor.exe
+            // 方案A: 安装版 — {app}/monitor/LuanzhiMonitor.exe
             // Inno Setup 把 publish/* 复制到 {app}/monitor/
             "monitor",
-            // 方案B: 用户描述的路径 — {app}/NexBox/monitor/NexBoxMonitor.exe
-            "NexBox/monitor",
+            // 方案B: 用户描述的路径 — {app}/Luanzhi/monitor/LuanzhiMonitor.exe
+            "Luanzhi/monitor",
             // 方案C: Tauri 资源目录
             "resources/monitor",
             // 方案D: 旧版开发者构建路径
@@ -523,13 +523,13 @@ fn find_monitor_exe() -> Option<std::path::PathBuf> {
     // 一次性检查所有候选路径
     for path in &candidates {
         if path.exists() {
-            log::info!("找到 NexBoxMonitor: {}", path.display());
+            log::info!("找到 LuanzhiMonitor: {}", path.display());
             return Some(path.clone());
         }
     }
 
     // 方案F: 从 exe 目录向上回溯，查找项目根目录下的 monitor 构建产物
-    // 开发环境下 exe 位于 src-tauri/target/{debug,release}/nexbox.exe
+    // 开发环境下 exe 位于 src-tauri/target/{debug,release}/luanzhi.exe
     let mut probe = exe_dir.clone();
     for _ in 0..5 {
         // 每层尝试: monitor/bin/Release/net48
@@ -540,7 +540,7 @@ fn find_monitor_exe() -> Option<std::path::PathBuf> {
             .join("net48")
             .join(exe_name);
         if p1.exists() {
-            log::info!("找到 NexBoxMonitor (probe): {}", p1.display());
+            log::info!("找到 LuanzhiMonitor (probe): {}", p1.display());
             return Some(p1);
         }
         if !probe.pop() {
@@ -559,7 +559,7 @@ fn find_monitor_exe() -> Option<std::path::PathBuf> {
             .join("net48")
             .join(exe_name);
         if dev_path.exists() {
-            log::info!("找到 NexBoxMonitor (dev): {}", dev_path.display());
+            log::info!("找到 LuanzhiMonitor (dev): {}", dev_path.display());
             return Some(dev_path);
         }
         let pub_path = base
@@ -569,13 +569,13 @@ fn find_monitor_exe() -> Option<std::path::PathBuf> {
             .join("net48")
             .join(exe_name);
         if pub_path.exists() {
-            log::info!("找到 NexBoxMonitor (publish): {}", pub_path.display());
+            log::info!("找到 LuanzhiMonitor (publish): {}", pub_path.display());
             return Some(pub_path);
         }
     }
 
     log::warn!(
-        "未找到 NexBoxMonitor.exe (exe_dir: {}), 已尝试路径: {:?}",
+        "未找到 LuanzhiMonitor.exe (exe_dir: {}), 已尝试路径: {:?}",
         exe_dir.display(),
         candidates.iter().map(|p| p.display().to_string()).collect::<Vec<_>>()
     );
@@ -619,7 +619,7 @@ fn spawn_sensor() -> std::io::Result<Option<SensorBridge>> {
                 line.clear();
                 match reader.read_line(&mut line) {
                     Ok(0) => break,
-                    Ok(_) => log::info!("[NexBoxMonitor] {}", line.trim()),
+                    Ok(_) => log::info!("[LuanzhiMonitor] {}", line.trim()),
                     Err(_) => break,
                 }
             }
@@ -636,10 +636,10 @@ fn spawn_sensor() -> std::io::Result<Option<SensorBridge>> {
     Ok(Some(bridge))
 }
 
-/// 重启 NexBoxMonitor 子进程（内部函数，供 pawnio_driver 调用）
+/// 重启 LuanzhiMonitor 子进程（内部函数，供 pawnio_driver 调用）
 /// 安装 PawnIO 后调用，让新进程加载驱动
 pub fn restart_sensor_process_internal() -> Result<(), String> {
-    log::info!("[restart_monitor] 开始重启 NexBoxMonitor 子进程");
+    log::info!("[restart_monitor] 开始重启 LuanzhiMonitor 子进程");
 
     // 1. 强制终止旧的子进程（用 kill 而非 shutdown，更快更可靠）
     if let Some(mut bridge) = SENSOR_BRIDGE.lock().unwrap().take() {
@@ -660,7 +660,7 @@ pub fn restart_sensor_process_internal() -> Result<(), String> {
         match spawn_sensor() {
             Ok(Some(bridge)) => {
                 log::info!(
-                    "[restart_monitor] NexBoxMonitor 重启成功 (pid={}, attempt={})",
+                    "[restart_monitor] LuanzhiMonitor 重启成功 (pid={}, attempt={})",
                     bridge.child.id(),
                     attempt + 1
                 );
@@ -715,12 +715,12 @@ pub fn restart_sensor_process_internal() -> Result<(), String> {
         }
     }
 
-    let err = "NexBoxMonitor 重启失败：无法找到或启动监控进程".to_string();
+    let err = "LuanzhiMonitor 重启失败：无法找到或启动监控进程".to_string();
     log::error!("[restart_monitor] {}", err);
     Err(err)
 }
 
-/// 重启 NexBoxMonitor 子进程（Tauri 命令，供前端调用）
+/// 重启 LuanzhiMonitor 子进程（Tauri 命令，供前端调用）
 #[tauri::command]
 pub async fn restart_monitor_process() -> Result<String, String> {
     restart_sensor_process_internal()

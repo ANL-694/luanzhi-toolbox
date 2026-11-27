@@ -3,7 +3,7 @@
 // 本文件源自 FluxDown 项目: https://github.com/zerx-lab/FluxDown
 // 原始路径: native/engine/src/segment_advisor.rs
 // 许可证: GNU Affero General Public License v3.0 (AGPL-3.0)
-// 依据 GPL-3.0 第 13 条并入 NexBox(GPL-3.0);对本文件的修改须继续以
+// 依据 GPL-3.0 第 13 条并入 Luanzhi(GPL-3.0);对本文件的修改须继续以
 // AGPL-3.0 授权并保留本声明。上游提交哈希以 FluxDown-main 快照为准。
 // ===========================================================================
 //! Dynamic segment (thread) allocation for downloads.

@@ -10,25 +10,25 @@ export function WebviewRestrictions() {
         e.stopPropagation();
         return false;
       }
-
+      
       if (e.key === "F12") {
         e.preventDefault();
         e.stopPropagation();
         return false;
       }
-
+      
       if (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "i")) {
         e.preventDefault();
         e.stopPropagation();
         return false;
       }
-
+      
       if (e.ctrlKey && e.shiftKey && (e.key === "C" || e.key === "c")) {
         e.preventDefault();
         e.stopPropagation();
         return false;
       }
-
+      
       if (e.ctrlKey && e.shiftKey && (e.key === "J" || e.key === "j")) {
         e.preventDefault();
         e.stopPropagation();

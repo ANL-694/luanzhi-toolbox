@@ -1,7 +1,7 @@
 //! 引擎事件适配层 —— 对齐上游 `crate::events` 的接口形态。
 //!
 //! 上游 [`events.rs`](https://github.com/zerx-lab/FluxDown) 的
-//! `EngineEvent` 有 20+ 变体（BT/RSS/队列/插件…），NexBox 仅复刻 HTTP
+//! `EngineEvent` 有 20+ 变体（BT/RSS/队列/插件…），Luanzhi 仅复刻 HTTP
 //! 多线程加速链路，协调器源码实际构造的只有 [`EngineEvent::SegmentSplit`]，
 //! 故此处仅保留该变体（字段与上游逐字一致）。后续若搬运更多链路，按需扩充。
 

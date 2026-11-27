@@ -1660,7 +1660,7 @@ pub struct SetResolutionResult {
 
 fn injected_resolutions_path() -> std::path::PathBuf {
     let config_dir = dirs::config_dir().unwrap_or_else(|| std::path::PathBuf::from("."));
-    config_dir.join("NexBox").join("injected_resolutions.json")
+    config_dir.join("Luanzhi").join("injected_resolutions.json")
 }
 
 fn load_injected_resolutions() -> Vec<InjectedResolution> {

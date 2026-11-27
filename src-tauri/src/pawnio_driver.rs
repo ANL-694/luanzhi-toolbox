@@ -145,7 +145,7 @@ async fn ensure_pawnio_setup(app: &tauri::AppHandle) -> Result<std::path::PathBu
 /// 提取到临时目录后提权运行安装器并等待完成（同 LHM WaitForExit，关键！）
 fn run_pawnio_setup(exe: &std::path::Path, flag: &str) -> Result<(), String> {
     // 提取到临时目录（同 LHM ExtractPawnIO）
-    let temp_dir = std::env::temp_dir().join("NexBox_PawnIO");
+    let temp_dir = std::env::temp_dir().join("Luanzhi_PawnIO");
     let _ = std::fs::create_dir_all(&temp_dir);
     let temp_exe = temp_dir.join("PawnIO_setup.exe");
 

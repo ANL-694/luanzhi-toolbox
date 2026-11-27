@@ -72,7 +72,7 @@ export function CloseConfirmDialog({
             bg={overlayBg}
             onClick={onClose}
           />
-
+          
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -90,7 +90,7 @@ export function CloseConfirmDialog({
                 <Text fontSize="lg" fontWeight="bold" color={titleColor} textAlign="center">
                   {t("closeDialog.title")}
                 </Text>
-
+                
                 <Text fontSize="sm" color={textColor} textAlign="center">
                   {t("closeDialog.message")}
                 </Text>
@@ -105,7 +105,7 @@ export function CloseConfirmDialog({
                   >
                     {t("closeDialog.closeApp")}
                   </LiquidGlassButton>
-
+                  
                   <LiquidGlassButton
                     size="sm"
                     variant="solid"

@@ -22,7 +22,7 @@ import { fetchLatestRelease, compareVersions, type ReleaseInfo } from "@/lib/upd
 import { IS_STORE_BUILD } from "@/lib/build-flags";
 
 const CURRENT_VERSION = "v10.5.5";
-const AUTO_UPDATE_KEY = "nexbox_auto_update";
+const AUTO_UPDATE_KEY = "luanzhi_auto_update";
 /** 灵动岛更新下载岛的固定 id */
 const UPDATE_ISLAND_ID = "update-download";
 

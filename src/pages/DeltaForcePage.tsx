@@ -657,7 +657,7 @@ const LoadoutCard = memo(function LoadoutCard({
 });
 
 // ── GunLoadoutBrowser ──
-export const NexBoxGunLoadoutBrowser = memo(function NexBoxGunLoadoutBrowser() {
+export const LuanzhiGunLoadoutBrowser = memo(function LuanzhiGunLoadoutBrowser() {
   const { t } = useTranslation();
   const toast = useDynamicIsland("target");
   const { getActiveColor } = useThemeColor();

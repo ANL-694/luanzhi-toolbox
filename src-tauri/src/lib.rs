@@ -352,12 +352,12 @@ pub fn run() {
                 )?;
             } else {
                 // Release 模式：日志写入文件，便于排查开机自启失败问题
-                // 日志路径：%LOCALAPPDATA%/NexBox/nexbox.log
+                // 日志路径：%LOCALAPPDATA%/Luanzhi/luanzhi.log
                 let log_dir = dirs::data_local_dir()
                     .unwrap_or_else(|| std::path::PathBuf::from("."))
-                    .join("NexBox");
+                    .join("Luanzhi");
                 let _ = std::fs::create_dir_all(&log_dir);
-                let log_path = log_dir.join("nexbox.log");
+                let log_path = log_dir.join("luanzhi.log");
                 if let Ok(log_file) = std::fs::OpenOptions::new()
                     .create(true)
                     .append(true)
@@ -370,7 +370,7 @@ pub fn run() {
                     .try_init();
                 }
                 log::info!(
-                    "NexBox v{} 启动 | exe: {:?} | cwd: {:?}",
+                    "Luanzhi v{} 启动 | exe: {:?} | cwd: {:?}",
                     env!("CARGO_PKG_VERSION"),
                     std::env::current_exe().ok(),
                     std::env::current_dir().ok(),
@@ -431,10 +431,6 @@ pub fn run() {
                 let _ = game_mode::init(app_handle_for_game_mode).await;
             });
 
-            // 启动时自动清理旧版开机自启残留（计划任务/启动快捷方式），
-            // 确保只保留当前的注册表 Run 键启动项
-            auto_start::cleanup_legacy_auto_start();
-
             // 三角洲战绩分析：启动时恢复持久化登录 cookie（保持扫码登录态）
             df_stats::restore_cookies_from_disk();
 
@@ -472,7 +468,7 @@ pub fn run() {
                     log::info!("开机自启模式：主窗口离屏预热，前端初始化后隐藏到托盘");
 
                     // 开机自启诊断（只记日志，不自愈）：若一段时间后前端(WebView2)仍未就绪，
-                    // 说明出现“只启动后端、前端未起来”的情况，便于从 %LOCALAPPDATA%/NexBox/nexbox.log 定位。
+                    // 说明出现“只启动后端、前端未起来”的情况，便于从 %LOCALAPPDATA%/Luanzhi/luanzhi.log 定位。
                     tauri::async_runtime::spawn(async move {
                         tokio::time::sleep(std::time::Duration::from_secs(10)).await;
                         if !AUTOSTART_FRONTEND_READY.load(Ordering::SeqCst) {
@@ -536,8 +532,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
         announcement::get_announcements,
         announcement::get_important_announcements,
-        auto_start::set_nexbox_auto_start,
-        auto_start::check_nexbox_auto_start,
+        auto_start::set_luanzhi_auto_start,
+        auto_start::check_luanzhi_auto_start,
         hardware::get_hardware,
         hardware::get_cpu_load,
         hardware::get_gpu_status,

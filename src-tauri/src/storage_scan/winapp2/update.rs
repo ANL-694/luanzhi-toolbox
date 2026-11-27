@@ -44,10 +44,10 @@ pub struct UpdateProgress {
     pub message: String,
 }
 
-/// 数据目录覆盖规则库路径:<AppData>\NexBox\winapp2.ini
+/// 数据目录覆盖规则库路径:<AppData>\Luanzhi\winapp2.ini
 pub(crate) fn rule_data_path() -> std::path::PathBuf {
     dirs::data_dir()
-        .map(|d| d.join("NexBox").join("winapp2.ini"))
+        .map(|d| d.join("Luanzhi").join("winapp2.ini"))
         .unwrap_or_else(|| std::path::PathBuf::from("winapp2.ini"))
 }
 

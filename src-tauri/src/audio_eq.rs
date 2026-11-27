@@ -130,7 +130,7 @@ fn get_fxvad_resource_dir(app: &AppHandle) -> Option<PathBuf> {
                 parent.join("resources").join("binaries").join("fxvad"),
                 // dev: target/debug -> src-tauri/resources/binaries/fxvad
                 parent.join("..").join("..").join("resources").join("binaries").join("fxvad"),
-                // dev: target/debug -> NexBox/src-tauri/resources/binaries/fxvad
+                // dev: target/debug -> Luanzhi/src-tauri/resources/binaries/fxvad
                 parent.join("..").join("..").join("..").join("src-tauri").join("resources").join("binaries").join("fxvad"),
             ];
             for path in &candidates {
@@ -157,15 +157,15 @@ fn get_fxvad_resource_dir(app: &AppHandle) -> Option<PathBuf> {
 /// FXVAD 实例 ID 存档路径
 fn fxvad_instance_id_file() -> PathBuf {
     let mut p = dirs::data_local_dir().unwrap_or_else(|| PathBuf::from("."));
-    p.push("NexBox");
+    p.push("Luanzhi");
     p.push("fxvad_instance_id.txt");
     p
 }
 
-/// 获取导入预设存储目录（%LOCALAPPDATA%/NexBox/EQEngine/presets）
+/// 获取导入预设存储目录（%LOCALAPPDATA%/Luanzhi/EQEngine/presets）
 fn get_user_presets_dir() -> PathBuf {
     let mut path = dirs::data_local_dir().unwrap_or_else(|| PathBuf::from("."));
-    path.push("NexBox");
+    path.push("Luanzhi");
     path.push("EQEngine");
     path.push("presets");
     if !path.exists() {
@@ -353,7 +353,7 @@ pub fn check_virtual_audio_driver() -> Result<DriverStatus, String> {
 #[tauri::command]
 pub async fn install_virtual_audio_driver(app: AppHandle) -> Result<String, String> {
     if !is_admin() {
-        return Err("需要管理员权限才能安装驱动。请以管理员身份运行 NexBox".to_string());
+        return Err("需要管理员权限才能安装驱动。请以管理员身份运行 Luanzhi".to_string());
     }
 
     let fxvad_dir = get_fxvad_resource_dir(&app)
@@ -370,7 +370,7 @@ pub async fn install_virtual_audio_driver(app: AppHandle) -> Result<String, Stri
         return Err("驱动 SYS 文件不存在".to_string());
     }
     if !devcon_path.exists() {
-        return Err("fxdevcon64.exe 不存在，请重新安装 NexBox".to_string());
+        return Err("fxdevcon64.exe 不存在，请重新安装 Luanzhi".to_string());
     }
 
     // 安装前记录当前默认音频设备
@@ -577,7 +577,7 @@ fn is_admin() -> bool {
 #[tauri::command]
 pub async fn uninstall_virtual_audio_driver(_app: AppHandle) -> Result<String, String> {
     if !is_admin() {
-        return Err("需要管理员权限才能卸载驱动。请以管理员身份运行 NexBox".to_string());
+        return Err("需要管理员权限才能卸载驱动。请以管理员身份运行 Luanzhi".to_string());
     }
 
     let _ = stop_eq_engine();
@@ -746,7 +746,7 @@ pub async fn start_eq_engine(_app: AppHandle, device_name: Option<String>) -> Re
         } else {
             log::info!("[eq] Using user-selected physical device: '{}'", name);
             // 将用户选择的设备写入临时文件，供停止时恢复默认设备
-            let prev_file = std::env::temp_dir().join("nexbox_eq_prev_device.txt");
+            let prev_file = std::env::temp_dir().join("luanzhi_eq_prev_device.txt");
             let _ = fs::write(&prev_file, &name);
             name
         }
@@ -771,7 +771,7 @@ pub async fn start_eq_engine(_app: AppHandle, device_name: Option<String>) -> Re
                 log::info!("[eq] Restoring audio device to: {}", physical_device_name);
                 restore_default_audio_device(&physical_device_name);
             }
-            let _ = fs::remove_file(std::env::temp_dir().join("nexbox_eq_prev_device.txt"));
+            let _ = fs::remove_file(std::env::temp_dir().join("luanzhi_eq_prev_device.txt"));
             return Err(e);
         }
     };
@@ -939,7 +939,7 @@ fn switch_default_audio_to_fxsound() -> Result<String, String> {
         log::info!("[audio_switch] Switched default device to FxSound");
 
         // 保存前一个设备名到文件（Rust 原生写入，UTF-8 无 BOM）
-        let prev_file = std::env::temp_dir().join("nexbox_eq_prev_device.txt");
+        let prev_file = std::env::temp_dir().join("luanzhi_eq_prev_device.txt");
         let _ = fs::write(&prev_file, &prev_name);
 
         Ok(format!("PREV:{}", prev_name))
@@ -1044,7 +1044,7 @@ pub fn stop_eq_engine() -> Result<(), String> {
     }
 
     // 恢复原始默认音频设备
-    let prev_file = std::env::temp_dir().join("nexbox_eq_prev_device.txt");
+    let prev_file = std::env::temp_dir().join("luanzhi_eq_prev_device.txt");
     match fs::read_to_string(&prev_file) {
         Ok(raw) => {
             let prev_name = raw.trim_start_matches('\u{FEFF}').trim().to_string();
@@ -1205,7 +1205,7 @@ pub fn apply_eq_preset(app: AppHandle, preset_id: String) -> Result<(), String> 
     Ok(())
 }
 
-/// 导入 FAC 预设文件，返回解析后的预设（保存到 %LOCALAPPDATA%/NexBox/EQEngine/presets/）
+/// 导入 FAC 预设文件，返回解析后的预设（保存到 %LOCALAPPDATA%/Luanzhi/EQEngine/presets/）
 #[tauri::command]
 pub fn import_eq_preset(app: AppHandle, content: String) -> Result<EqPreset, String> {
     let presets_dir = get_user_presets_dir();

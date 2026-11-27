@@ -172,7 +172,7 @@ fn api_url(path: &str, token: &str, query: &[(&str, &str)]) -> String {
 fn authed_client(_token: &str) -> reqwest::Client {
     reqwest::Client::builder()
         .timeout(Duration::from_secs(120))
-        .user_agent("NexBox-Community")
+        .user_agent("Luanzhi-Community")
         .build()
         .unwrap_or_else(|_| reqwest::Client::new())
     // 调用方使用 get().header("Authorization", ...) 附加 Bearer，见 api_get 等
@@ -356,7 +356,7 @@ async fn fetch_raw_blob(sha: &str, file_name: &str) -> Option<String> {
     );
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(30))
-        .user_agent("NexBox-Community")
+        .user_agent("Luanzhi-Community")
         .build()
         .ok()?;
     let resp = client.get(&url).send().await.ok()?;
@@ -640,7 +640,7 @@ pub fn get_community_install_status(category: String, id: String) -> bool {
 
 // ============================== 下载 / 安装 / 启动 ==============================
 
-/// 社区工具下载根目录（可在设置/页面上修改，默认「下载 / NexBox / 社区工具」）
+/// 社区工具下载根目录（可在设置/页面上修改，默认「下载 / Luanzhi / 社区工具」）
 static DOWNLOAD_DIR: OnceLock<StdMutex<Option<PathBuf>>> = OnceLock::new();
 
 fn download_dir_lock() -> &'static StdMutex<Option<PathBuf>> {
@@ -649,7 +649,7 @@ fn download_dir_lock() -> &'static StdMutex<Option<PathBuf>> {
 
 fn default_download_dir() -> Option<PathBuf> {
     let mut path = dirs::download_dir()?;
-    path.push("NexBox");
+    path.push("Luanzhi");
     path.push("社区工具");
     Some(path)
 }

@@ -831,7 +831,7 @@ pub async fn apply_game_ifeo(
     game_id: String,
 ) -> Result<GameOptimizeResult, String> {
     if !optimization::is_admin() {
-        return Err("写入 IFEO 注册表需要管理员权限。当前 NexBox 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
+        return Err("写入 IFEO 注册表需要管理员权限。当前 Luanzhi 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
     }
     let configs = get_configs();
     let game = configs
@@ -871,7 +871,7 @@ pub async fn restore_game_ifeo(
     game_id: String,
 ) -> Result<GameOptimizeResult, String> {
     if !optimization::is_admin() {
-        return Err("写入 IFEO 注册表需要管理员权限。当前 NexBox 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
+        return Err("写入 IFEO 注册表需要管理员权限。当前 Luanzhi 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
     }
     let configs = get_configs();
     let game = configs
@@ -958,7 +958,7 @@ pub async fn set_game_auto_optimize(
 ) -> Result<(), String> {
     // IFEO 开启需要管理员权限写注册表；未授权时先拒绝，避免配置被持久化为开启但注册表未写入
     if kind == "ifeo" && enabled && !optimization::is_admin() {
-        return Err("开启 IFEO 优先级优化需要管理员权限。当前 NexBox 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
+        return Err("开启 IFEO 优先级优化需要管理员权限。当前 Luanzhi 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
     }
 
     let old_configs = get_configs();

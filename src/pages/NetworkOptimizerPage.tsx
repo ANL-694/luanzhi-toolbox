@@ -399,33 +399,33 @@ export default function NetworkOptimizerPage() {
     let cancelled = false;
     async function init() {
       const startTime = Date.now();
-
+      
       // 并行加载：本地保存的状态 + 后端实时检测
       const [savedResult, dnsSavedResult, scannedResult] = await Promise.allSettled([
         store.get<Record<string, boolean>>(STORE_KEY),
         store.get<{ primary: string; secondary: string }>(DNS_STORE_KEY),
         invoke("check_network_tweak_states").catch(() => null),
       ]);
-
+      
       if (cancelled) return;
-
+      
       // 加载保存的优化状态
       const saved =
         savedResult.status === "fulfilled" && savedResult.value
           ? savedResult.value
           : {};
-
+      
       // 加载保存的 DNS 状态
       const savedDns =
         dnsSavedResult.status === "fulfilled" && dnsSavedResult.value
           ? dnsSavedResult.value
           : { primary: "", secondary: "" };
-
+      
       // 解析后端实时扫描结果
       const scanned = scannedResult.status === "fulfilled" ? scannedResult.value : null;
       const scannedMap: Record<string, boolean> = {};
       let scannedDns = { primary: "", secondary: "" };
-
+      
       if (scanned && typeof scanned === "object") {
         const s = scanned as Record<string, unknown>;
         scannedMap["tcp_congestion_optimized"] = !!s.tcp_congestion_optimized;
@@ -437,14 +437,14 @@ export default function NetworkOptimizerPage() {
           secondary: String(s.dns_secondary ?? ""),
         };
       }
-
+      
       // 确保 loading 至少显示 600ms
       const remaining = Math.max(0, 600 - (Date.now() - startTime));
       if (remaining > 0) {
         await new Promise((r) => setTimeout(r, remaining));
       }
       if (cancelled) return;
-
+      
       // 一次性原子设置所有状态
       setSavedStates(saved);
       setScannedStates(scannedMap);

@@ -18,13 +18,9 @@ fn registered_install_matches(directory: &Path) -> bool {
         return false;
     };
     let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
-    let uninstall_keys = [
-        r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\NexBox",
-        r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\NexBox",
-    ];
+    let uninstall_key = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Luanzhi";
 
-    uninstall_keys.iter().any(|key_path| {
-        hklm.open_subkey_with_flags(key_path, KEY_READ)
+    hklm.open_subkey_with_flags(uninstall_key, KEY_READ)
             .ok()
             .and_then(|key| key.get_value::<String, _>("InstallLocation").ok())
             .and_then(|path| PathBuf::from(path).canonicalize().ok())
@@ -33,7 +29,6 @@ fn registered_install_matches(directory: &Path) -> bool {
                     .to_string_lossy()
                     .eq_ignore_ascii_case(&expected.to_string_lossy())
             })
-    })
 }
 
 #[cfg(not(target_os = "windows"))]
@@ -63,7 +58,7 @@ fn current_install_paths() -> Result<(PathBuf, PathBuf), String> {
 #[tauri::command]
 pub fn get_toolbox_install_info() -> Result<ToolboxInstallInfo, String> {
     let (executable, directory) = current_install_paths()?;
-    let uninstaller = directory.join("Uninstnexbox.exe");
+    let uninstaller = directory.join("luanzhi-uninstaller.exe");
     let uninstaller_available = uninstaller.is_file() && registered_install_matches(&directory);
 
     Ok(ToolboxInstallInfo {
@@ -87,7 +82,7 @@ pub fn open_toolbox_install_directory() -> Result<(), String> {
 #[tauri::command]
 pub fn launch_toolbox_uninstaller(app: tauri::AppHandle) -> Result<(), String> {
     let (_, directory) = current_install_paths()?;
-    let uninstaller = directory.join("Uninstnexbox.exe");
+    let uninstaller = directory.join("luanzhi-uninstaller.exe");
     if !uninstaller.is_file() || !registered_install_matches(&directory) {
         return Err("当前程序目录与安装器登记位置不匹配，已阻止启动卸载程序".to_string());
     }

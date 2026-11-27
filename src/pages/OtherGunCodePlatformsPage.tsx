@@ -37,11 +37,11 @@ export default function OtherGunCodePlatformsPage() {
 
   const platforms: PlatformInfo[] = [
     {
-      id: "nexbox",
-      name: "原版改枪码（NexBox）",
+      id: "luanzhi",
+      name: "原版改枪码（Luanzhi）",
       url: "https://df.nexbox.top",
       description: "保留原平台的改枪码浏览器",
-      path: "/delta-force/other-platforms/nexbox",
+      path: "/delta-force/other-platforms/luanzhi",
     },
     {
       id: "maqt",

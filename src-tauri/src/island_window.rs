@@ -14,7 +14,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 pub const ISLAND_WINDOW_LABEL: &str = "dynamic-island";
 
 /// 窗口标题（同时用于识别残留窗口，改动时与 `ensure_island_window` 保持一致）
-const ISLAND_WINDOW_TITLE: &str = "NexBox Dynamic Island";
+const ISLAND_WINDOW_TITLE: &str = "Luanzhi Dynamic Island";
 
 /// 建窗串行锁：
 /// `set_dynamic_island_enabled` 是 async 命令，启动对账与设置页开关可能并发打进来。

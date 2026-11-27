@@ -53,9 +53,9 @@ export function ImportantAnnouncementModal() {
         if (importantAnnouncements.length === 0) return;
 
         // 优先从 store 读取，兼容旧 localStorage
-        let confirmedKeysStr = await store.get<string>("nexbox_confirmed_announcements");
+        let confirmedKeysStr = await store.get<string>("luanzhi_confirmed_announcements");
         if (!confirmedKeysStr) {
-          confirmedKeysStr = localStorage.getItem("nexbox_confirmed_announcements") || "[]";
+          confirmedKeysStr = localStorage.getItem("luanzhi_confirmed_announcements") || "[]";
         }
         const confirmedKeys = JSON.parse(confirmedKeysStr) as string[];
 
@@ -81,16 +81,16 @@ export function ImportantAnnouncementModal() {
 
     // 从 store 读取当前已确认列表
     (async () => {
-      let confirmedKeysStr = await store.get<string>("nexbox_confirmed_announcements");
+      let confirmedKeysStr = await store.get<string>("luanzhi_confirmed_announcements");
       if (!confirmedKeysStr) {
-        confirmedKeysStr = localStorage.getItem("nexbox_confirmed_announcements") || "[]";
+        confirmedKeysStr = localStorage.getItem("luanzhi_confirmed_announcements") || "[]";
       }
       const confirmedKeys = JSON.parse(confirmedKeysStr) as string[];
 
       confirmedKeys.push(getAnnouncementKey(currentAnnouncement));
       const newStr = JSON.stringify(confirmedKeys);
-      localStorage.setItem("nexbox_confirmed_announcements", newStr);
-      await store.set("nexbox_confirmed_announcements", newStr);
+      localStorage.setItem("luanzhi_confirmed_announcements", newStr);
+      await store.set("luanzhi_confirmed_announcements", newStr);
       await store.save();
 
       setIsOpen(false);

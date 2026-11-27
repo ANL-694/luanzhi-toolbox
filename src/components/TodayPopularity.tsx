@@ -23,12 +23,12 @@ export function useTodayPopularityEnabled() {
   useEffect(() => {
     (async () => {
       let enabled = true;
-      const saved = await store.get<boolean>("nexbox_today_popularity_enabled");
+      const saved = await store.get<boolean>("luanzhi_today_popularity_enabled");
       if (saved !== null && saved !== undefined) {
         enabled = saved;
       } else {
         // 兼容旧 localStorage
-        const ls = localStorage.getItem("nexbox_today_popularity_enabled");
+        const ls = localStorage.getItem("luanzhi_today_popularity_enabled");
         if (ls !== null) enabled = ls === "true";
       }
       setState((s) => ({ ...s, enabled, ready: true }));
@@ -62,11 +62,11 @@ export function TodayPopularity() {
     (async () => {
       const todayKey = getTodayKey();
       // 优先从 store 读取，兼容旧 localStorage
-      let savedDate = await store.get<string>("nexbox_today_popularity_date");
-      let savedValue = await store.get<string>("nexbox_today_popularity_value");
+      let savedDate = await store.get<string>("luanzhi_today_popularity_date");
+      let savedValue = await store.get<string>("luanzhi_today_popularity_value");
       if (!savedDate || !savedValue) {
-        savedDate = localStorage.getItem("nexbox_today_popularity_date");
-        savedValue = localStorage.getItem("nexbox_today_popularity_value");
+        savedDate = localStorage.getItem("luanzhi_today_popularity_date");
+        savedValue = localStorage.getItem("luanzhi_today_popularity_value");
       }
 
       if (savedDate === todayKey && savedValue !== null) {
@@ -82,17 +82,17 @@ export function TodayPopularity() {
     const todayKey = getTodayKey();
 
     // 同步检查 localStorage，避免页面刷新后 value 为 null 时重复生成
-    const lsDate = localStorage.getItem("nexbox_today_popularity_date");
+    const lsDate = localStorage.getItem("luanzhi_today_popularity_date");
     if (lsDate === todayKey) {
       generatedRef.current = true;
       return;
     }
 
     // 异步检查 store 兜底（跨存储一致性）
-    const savedDate = await store.get<string>("nexbox_today_popularity_date");
+    const savedDate = await store.get<string>("luanzhi_today_popularity_date");
     if (savedDate === todayKey) {
       generatedRef.current = true;
-      const savedValue = await store.get<string>("nexbox_today_popularity_value");
+      const savedValue = await store.get<string>("luanzhi_today_popularity_value");
       if (savedValue !== null) setValue(Number(savedValue));
       return;
     }
@@ -101,10 +101,10 @@ export function TodayPopularity() {
     const randomValue = Math.floor(Math.random() * 101);
     setValue(randomValue);
     setAnimating(true);
-    localStorage.setItem("nexbox_today_popularity_date", todayKey);
-    localStorage.setItem("nexbox_today_popularity_value", String(randomValue));
-    store.set("nexbox_today_popularity_date", todayKey).then(() => store.save());
-    store.set("nexbox_today_popularity_value", String(randomValue)).then(() => store.save());
+    localStorage.setItem("luanzhi_today_popularity_date", todayKey);
+    localStorage.setItem("luanzhi_today_popularity_value", String(randomValue));
+    store.set("luanzhi_today_popularity_date", todayKey).then(() => store.save());
+    store.set("luanzhi_today_popularity_value", String(randomValue)).then(() => store.save());
     setTimeout(() => setAnimating(false), 600);
   }, []);
 

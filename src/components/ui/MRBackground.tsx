@@ -153,7 +153,7 @@ function compileShader(
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
   if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    console.warn("NexBox MR background shader compile failed:", gl.getShaderInfoLog(shader));
+    console.warn("Luanzhi MR background shader compile failed:", gl.getShaderInfoLog(shader));
     gl.deleteShader(shader);
     return null;
   }
@@ -217,7 +217,7 @@ export function MRBackground({ colors }: { colors: MRBackgroundColors }) {
     gl.deleteShader(vertexShader);
     gl.deleteShader(fragmentShader);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      console.warn("NexBox MR background shader link failed:", gl.getProgramInfoLog(program));
+      console.warn("Luanzhi MR background shader link failed:", gl.getProgramInfoLog(program));
       gl.deleteProgram(program);
       setFallback(true);
       return;

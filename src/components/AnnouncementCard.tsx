@@ -24,11 +24,11 @@ export function useAnnouncementEnabled() {
   useEffect(() => {
     (async () => {
       let enabled = true;
-      const saved = await store.get<boolean>("nexbox_announcement_enabled");
+      const saved = await store.get<boolean>("luanzhi_announcement_enabled");
       if (saved !== null && saved !== undefined) {
         enabled = saved;
       } else {
-        const ls = localStorage.getItem("nexbox_announcement_enabled");
+        const ls = localStorage.getItem("luanzhi_announcement_enabled");
         if (ls !== null) enabled = ls === "true";
       }
       setState((s) => ({ ...s, enabled, ready: true }));
@@ -67,9 +67,9 @@ export function AnnouncementCard() {
         setAnnouncements(response.announce_list);
 
         // 优先从 store 读取，兼容旧 localStorage
-        let lastReadTime = await store.get<string>("nexbox_announcement_last_read");
+        let lastReadTime = await store.get<string>("luanzhi_announcement_last_read");
         if (!lastReadTime) {
-          lastReadTime = localStorage.getItem("nexbox_announcement_last_read");
+          lastReadTime = localStorage.getItem("luanzhi_announcement_last_read");
         }
 
         if (response.announce_list.length > 0 && lastReadTime) {
@@ -93,8 +93,8 @@ export function AnnouncementCard() {
       const response = await invoke<AnnouncementResponse>("get_announcements");
       setAnnouncements(response.announce_list);
       const now = new Date().toISOString();
-      localStorage.setItem("nexbox_announcement_last_read", now);
-      await store.set("nexbox_announcement_last_read", now);
+      localStorage.setItem("luanzhi_announcement_last_read", now);
+      await store.set("luanzhi_announcement_last_read", now);
       await store.save();
       setHasUnread(false);
     } catch (e) {

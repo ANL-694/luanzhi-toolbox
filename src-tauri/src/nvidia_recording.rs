@@ -3,7 +3,7 @@
 //
 // 自动扫描 N 卡录制视频目录（GeForce Experience / NVIDIA App 默认位置 + 用户
 // 自定义目录），按时间列出视频，支持永久删除 / 打开 / 定位。
-// 自定义目录列表持久化到 settings.json（键 nexbox_nvidia_recording_folders）。
+// 自定义目录列表持久化到 settings.json（键 luanzhi_nvidia_recording_folders）。
 // ============================================================================
 
 use log::{debug, info, warn};
@@ -16,7 +16,7 @@ use std::sync::{Arc, Mutex};
 const VIDEO_EXTS: &[&str] = &["mp4", "mov", "avi", "mkv", "wmv", "flv", "webm", "m4v"];
 
 /// settings.json 中自定义录制目录列表的键（JSON 字符串数组）
-const SETTINGS_KEY: &str = "nexbox_nvidia_recording_folders";
+const SETTINGS_KEY: &str = "luanzhi_nvidia_recording_folders";
 
 /// 单个目录扫描的视频上限，防止超大目录卡死 UI
 const MAX_VIDEOS_PER_FOLDER: usize = 3000;

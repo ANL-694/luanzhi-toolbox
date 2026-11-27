@@ -41,8 +41,8 @@ import { searchIndex, type SearchItem } from "@/config/search-index";
 import { store } from "@/lib/store";
 import type { CustomCardInstance, CustomDashboardConfig } from "@/types/custom-dashboard";
 
-const STORE_CONFIG_KEY = "nexbox_custom_dashboard_config";
-const LS_CONFIG_KEY = "nexbox_custom_dashboard_config";
+const STORE_CONFIG_KEY = "luanzhi_custom_dashboard_config";
+const LS_CONFIG_KEY = "luanzhi_custom_dashboard_config";
 
 const MIN_CARD_W = 120;
 const MIN_CARD_H = 100;

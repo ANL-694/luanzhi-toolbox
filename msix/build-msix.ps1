@@ -1,5 +1,5 @@
 ﻿# ============================================================
-# NexBox MSIX 打包脚本
+# Luanzhi MSIX 打包脚本
 # 用途：把 payload.zip（完整应用文件集）打包成可侧载测试的 MSIX
 # 流程：解包 payload -> 生成 AppxManifest + Assets + resources.pri -> makeappx -> 自签
 # 重新发布前：先跑 installer\pack-payload.ps1 重建 payload.zip，再跑本脚本
@@ -7,7 +7,7 @@
 # 再跑 installer\pack-payload.ps1 + 本脚本；普通安装版用 npm run tauri:build。
 # ============================================================
 param(
-    # 安装目录名由 Identity Name 决定：NexBox -> WindowsApps\NexBox_版本_x64_hash
+    # 安装目录名由 Identity Name 决定：Luanzhi -> WindowsApps\Luanzhi_版本_x64_hash
     # Identity Name / Publisher 必须与 Partner Center 保留名和账号 Publisher ID 完全一致
     [string]$IdentityName = "ANL694.LuanzhiToolbox",
     [string]$Publisher = "CN=ANL-694",
@@ -64,19 +64,19 @@ New-Item -ItemType Directory -Path $Staging -Force | Out-Null
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::ExtractToDirectory($PayloadZip, $Staging)
 # MSIX 由系统接管卸载，卸载器不进包
-Remove-Item "$Staging\Uninstnexbox.exe" -Force -ErrorAction SilentlyContinue
+Remove-Item "$Staging\luanzhi-uninstaller.exe" -Force -ErrorAction SilentlyContinue
 # 诊断模式：剥离一切除主程序外的内容（定位服务端 5001 是否由包内文件触发）
 if ($Diagnostic) {
     $tmpAll = "$WorkDir\staging_full"
     if (Test-Path $tmpAll) { Remove-Item $tmpAll -Recurse -Force }
     Copy-Item $Staging $tmpAll -Recurse -Force
-    Get-ChildItem $Staging -Exclude "nexbox.exe" | Remove-Item -Recurse -Force
+    Get-ChildItem $Staging -Exclude "luanzhi.exe" | Remove-Item -Recurse -Force
     foreach ($keep in ($OnlyAdd -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
         if (Test-Path "$tmpAll\$keep") { Copy-Item "$tmpAll\$keep" "$Staging\$keep" -Recurse -Force }
         else { Write-Host "  [WARN] 附加项不存在: $keep" }
     }
     Remove-Item $tmpAll -Recurse -Force
-    Write-Host "  [DIAG] 基线=nexbox.exe, 额外保留: $($OnlyAdd -join ', ')"
+    Write-Host "  [DIAG] 基线=luanzhi.exe, 额外保留: $($OnlyAdd -join ', ')"
 }
 # 通用剔除：从 staging 移除指定相对路径（正常/诊断模式均生效），如 icc-tools 等触发商店预处理 5001 的文件
 foreach ($rm in ($RemoveFromStaging -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
@@ -153,7 +153,7 @@ $manifest = @"
     <Resource Language="en-us" />
   </Resources>
   <Applications>
-    <Application Id="NexBox" Executable="nexbox.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="Luanzhi" Executable="luanzhi.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements DisplayName="乱枝工具箱" Description="乱枝工具箱" BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
     </Application>
   </Applications>
@@ -165,18 +165,18 @@ Write-Host "[4/6] AppxManifest.xml 已生成"
 
 # --- makeappx 打包 ---
 $suffix = ""; if ($MinimalCaps) { $suffix = "_mincaps" }; if ($Diagnostic) { $suffix = "_diag" + ($(if ($OnlyAdd.Count) { "-" + ($OnlyAdd -join "-") } else { "" })) }
-$MsixOut = "$WorkDir\NexBox_${Version}_x64$suffix.msix"
+$MsixOut = "$WorkDir\Luanzhi_${Version}_x64$suffix.msix"
 if (Test-Path $MsixOut) { Remove-Item $MsixOut -Force }
 & $MakeAppx pack /d $Staging /p $MsixOut /o 2>&1 | Out-Null
 if (-not (Test-Path $MsixOut)) { throw "makeappx 打包失败" }
 Write-Host ("[5/6] MSIX 已生成：{0}  ({1:N1} MB)" -f $MsixOut, ((Get-Item $MsixOut).Length / 1MB))
 
 # --- 自签测试证书 + 签名（仅供本地侧载；商店提交不需要签名包） ---
-$PfxPath = "$WorkDir\NexBoxTest.pfx"
+$PfxPath = "$WorkDir\LuanzhiTest.pfx"
 $cert = Get-ChildItem "Cert:\CurrentUser\My" | Where-Object { $_.Subject -eq $Publisher -and $_.HasPrivateKey } | Sort-Object NotAfter -Descending | Select-Object -First 1
 if (-not $cert) {
     $cert = New-SelfSignedCertificate -Type Custom -Subject $Publisher -KeyUsage DigitalSignature `
-        -FriendlyName "NexBox MSIX Test" -CertStoreLocation "Cert:\CurrentUser\My" `
+        -FriendlyName "Luanzhi MSIX Test" -CertStoreLocation "Cert:\CurrentUser\My" `
         -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
     Write-Host "  已创建测试证书：$($cert.Thumbprint)"
 }

@@ -51,11 +51,11 @@ function useCardEnabled(key: string, event: string) {
 }
 
 export function useFeedbackEnabled() {
-  return useCardEnabled("nexbox_feedback_enabled", "feedback-setting-changed");
+  return useCardEnabled("luanzhi_feedback_enabled", "feedback-setting-changed");
 }
 
 export function useDocsCardEnabled() {
-  return useCardEnabled("nexbox_docs_card_enabled", "docs-card-setting-changed");
+  return useCardEnabled("luanzhi_docs_card_enabled", "docs-card-setting-changed");
 }
 
 function FeedbackLinkCard({

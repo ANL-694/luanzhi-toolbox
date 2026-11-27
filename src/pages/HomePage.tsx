@@ -59,11 +59,11 @@ export default function HomePage() {
   useEffect(() => {
     (async () => {
       try {
-        const custom = await store.get<string>("nexbox_home_username");
+        const custom = await store.get<string>("luanzhi_home_username");
         if (custom && custom.trim()) {
           usernameRef.current = custom.trim();
         } else {
-          const ls = localStorage.getItem("nexbox_home_username");
+          const ls = localStorage.getItem("luanzhi_home_username");
           if (ls && ls.trim()) {
             usernameRef.current = ls.trim();
           } else {
@@ -79,11 +79,11 @@ export default function HomePage() {
     const handleUsernameChange = () => {
       (async () => {
         try {
-          const custom = await store.get<string>("nexbox_home_username");
+          const custom = await store.get<string>("luanzhi_home_username");
           if (custom && custom.trim()) {
             usernameRef.current = custom.trim();
           } else {
-            const ls = localStorage.getItem("nexbox_home_username");
+            const ls = localStorage.getItem("luanzhi_home_username");
             usernameRef.current = ls && ls.trim() ? ls.trim() : await invoke<string>("get_system_username");
           }
         } catch {
@@ -116,12 +116,12 @@ export default function HomePage() {
   const dividerColor = useColorModeValue("blackAlpha.200", "whiteAlpha.200");
   useEffect(() => {
     (async () => {
-      const saved = await store.get<boolean>("nexbox_game_launcher_enabled");
+      const saved = await store.get<boolean>("luanzhi_game_launcher_enabled");
       if (saved !== null && saved !== undefined) {
         setGameLauncherEnabled(saved);
       } else {
         // 兼容旧 localStorage
-        const ls = localStorage.getItem("nexbox_game_launcher_enabled");
+        const ls = localStorage.getItem("luanzhi_game_launcher_enabled");
         if (ls !== null) {
           setGameLauncherEnabled(ls === "true");
         }
@@ -134,7 +134,7 @@ export default function HomePage() {
     };
 
     window.addEventListener("game-launcher-setting-changed", handleGameLauncherChange as EventListener);
-
+    
     return () => {
       window.removeEventListener("game-launcher-setting-changed", handleGameLauncherChange as EventListener);
     };
@@ -142,11 +142,11 @@ export default function HomePage() {
 
   useEffect(() => {
     (async () => {
-      const saved = await store.get<boolean>("nexbox_home_hardware_model_enabled");
+      const saved = await store.get<boolean>("luanzhi_home_hardware_model_enabled");
       if (saved !== null && saved !== undefined) {
         setHomeHardwareModelEnabled(saved);
       } else {
-        const ls = localStorage.getItem("nexbox_home_hardware_model_enabled");
+        const ls = localStorage.getItem("luanzhi_home_hardware_model_enabled");
         if (ls !== null) setHomeHardwareModelEnabled(ls === "true");
       }
       markHomeCardLoaded();
@@ -162,11 +162,11 @@ export default function HomePage() {
 
   useEffect(() => {
     (async () => {
-      const saved = await store.get<boolean>("nexbox_game_win_key_card_enabled");
+      const saved = await store.get<boolean>("luanzhi_game_win_key_card_enabled");
       if (saved !== null && saved !== undefined) {
         setGameWinKeyCardEnabled(saved);
       } else {
-        const ls = localStorage.getItem("nexbox_game_win_key_card_enabled");
+        const ls = localStorage.getItem("luanzhi_game_win_key_card_enabled");
         if (ls !== null) setGameWinKeyCardEnabled(ls === "true");
       }
       markHomeCardLoaded();

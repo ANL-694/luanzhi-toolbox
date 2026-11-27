@@ -1,7 +1,7 @@
 //! CDN 节点池适配层 —— 上游多节点镜像池的单节点退化版。
 //!
 //! 上游 [`node_pool.rs`](https://github.com/zerx-lab/FluxDown) 支持
-//! 同资源多 IP 钉定租借 + 健康度 EWMA + 熔断踢除；NexBox 复刻链路暂不启用
+//! 同资源多 IP 钉定租借 + 健康度 EWMA + 熔断踢除；Luanzhi 复刻链路暂不启用
 //! 多节点聚合，恒走 [`NodePool::single`]（包裹任务 client，行为与上游单节点
 //! 退化路径逐字节一致——这是上游 `NodePool::single` 的语义）。接口签名与
 //! 协调器源码的调用面（`lease()` / `report()` / `is_pinned()` / `describe()` /

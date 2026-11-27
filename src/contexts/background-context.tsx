@@ -125,10 +125,10 @@ export function BackgroundProvider({ children }: { children: ReactNode }) {
     const border = glass
       ? isDark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.5)"
       : isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.10)";
-    root.style.setProperty("--nexbox-tooltip-bg", bg);
-    root.style.setProperty("--nexbox-tooltip-fg", fg);
-    root.style.setProperty("--nexbox-tooltip-border", border);
-    root.style.setProperty("--nexbox-tooltip-blur", glass ? "blur(12px) saturate(1.4)" : "none");
+    root.style.setProperty("--luanzhi-tooltip-bg", bg);
+    root.style.setProperty("--luanzhi-tooltip-fg", fg);
+    root.style.setProperty("--luanzhi-tooltip-border", border);
+    root.style.setProperty("--luanzhi-tooltip-blur", glass ? "blur(12px) saturate(1.4)" : "none");
   }, [liquidGlassEnabled, colorMode]);
 
   useEffect(() => {

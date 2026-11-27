@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    uninstnexbox_lib::run()
+    luanzhi_uninstaller_lib::run()
 }

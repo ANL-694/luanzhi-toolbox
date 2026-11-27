@@ -7,10 +7,10 @@ use std::process::Command;
 
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
-/// 图标缓存目录：%LOCALAPPDATA%/NexBox/game-icons/
+/// 图标缓存目录：%LOCALAPPDATA%/Luanzhi/game-icons/
 fn icon_cache_dir() -> PathBuf {
     let base = dirs::data_local_dir().unwrap_or_else(|| PathBuf::from("."));
-    base.join("NexBox").join("game-icons")
+    base.join("Luanzhi").join("game-icons")
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -30,7 +30,7 @@ pub async fn launch_game(game_path: String) -> Result<(), String> {
     }
 
     // 统一通过 explorer.exe 启动（支持 .exe / .lnk / 文件夹等）。
-    // 原因：NexBox 的 manifest 为 requireAdministrator，自身以管理员身份运行，
+    // 原因：Luanzhi 的 manifest 为 requireAdministrator，自身以管理员身份运行，
     // 直接 Command::new 启动的子进程会继承提升令牌而同样以管理员身份运行；
     // 而 explorer 运行在非提升的桌面 shell 中，由它代为启动即回到与正常双击一致的普通权限。
     Command::new("explorer")
@@ -87,7 +87,7 @@ pub async fn search_delta_force_launcher() -> Option<String> {
 #[tauri::command]
 pub async fn get_default_delta_force_game() -> Option<GameShortcut> {
     let launcher_path = search_delta_force_launcher().await?;
-
+    
     Some(GameShortcut {
         id: "delta-force".to_string(),
         name: "三角洲行动".to_string(),

@@ -333,11 +333,11 @@ export default function OverlayPanelPage() {
 
   useEffect(() => {
     (async () => {
-      let v = await store.get<boolean>("nexbox_auto_overlay");
+      let v = await store.get<boolean>("luanzhi_auto_overlay");
       if (v !== null && v !== undefined) {
         setAutoApplyOnStartup(v);
       } else {
-        setAutoApplyOnStartup(localStorage.getItem("nexbox_auto_overlay") === "true");
+        setAutoApplyOnStartup(localStorage.getItem("luanzhi_auto_overlay") === "true");
       }
     })();
   }, []);
@@ -514,7 +514,7 @@ export default function OverlayPanelPage() {
       }
       await invoke("set_overlay_drag_mode", { enabled: newDragMode });
       setIsDragMode(newDragMode);
-
+      
       // 退出拖动模式时保存位置
       if (!newDragMode) {
         const currentSettings = await invoke<OverlaySettings>("get_overlay_current_settings");
@@ -736,8 +736,8 @@ export default function OverlayPanelPage() {
                 onClick={toggleDragMode}
                 isDisabled={!isEnabled}
               >
-                {isDragMode
-                  ? (t("overlayPanel.dragModeActive") || "退出拖动")
+                {isDragMode 
+                  ? (t("overlayPanel.dragModeActive") || "退出拖动") 
                   : (t("overlayPanel.dragModeStart") || "移动")}
               </Button>
               <Button
@@ -757,7 +757,7 @@ export default function OverlayPanelPage() {
               <Text fontSize="xs" color={subTextColor} opacity={0.75}>
                 游戏需开启无边框模式，全屏模式会被覆盖
               </Text>
-
+              
             </VStack>
             <HStack
               bg={autoApplyOnStartup ? hexToRgba(getActiveColor(), 0.15) : sliderBg}
@@ -778,8 +778,8 @@ export default function OverlayPanelPage() {
                 onChange={(e) => {
                   const val = e.target.checked;
                   setAutoApplyOnStartup(val);
-                  localStorage.setItem("nexbox_auto_overlay", val ? "true" : "false");
-                  store.set("nexbox_auto_overlay", val).then(() => store.save());
+                  localStorage.setItem("luanzhi_auto_overlay", val ? "true" : "false");
+                  store.set("luanzhi_auto_overlay", val).then(() => store.save());
                 }}
                 isDisabled={isLoading}
               />

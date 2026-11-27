@@ -62,7 +62,7 @@ fn get_memory_cache() -> Arc<RwLock<MemoryCache>> {
 }
 
 fn get_cache_path() -> Option<PathBuf> {
-    dirs::cache_dir().map(|p| p.join("NexBox").join(CACHE_FILE_NAME))
+    dirs::cache_dir().map(|p| p.join("Luanzhi").join(CACHE_FILE_NAME))
 }
 
 fn save_to_cache(data: &AnnouncementResponse) {

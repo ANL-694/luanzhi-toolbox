@@ -161,7 +161,7 @@ export default function RandomImageModal({ isOpen, onClose }: RandomImageModalPr
       const path = await save({
         filters: [{ name: "JPEG 图片", extensions: ["jpg", "jpeg"] }],
         title: t("home.randomImage.downloadTitle") || "保存随机图片",
-        defaultPath: `nexbox-random-image-${stamp}.jpg`,
+        defaultPath: `luanzhi-random-image-${stamp}.jpg`,
       });
       if (!path) return; // 用户取消
       await saveRandomImage(base64, path);

@@ -14,7 +14,7 @@ import steamIconDark from "@/assets/tools/Steam-dark.webp";
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from "react";
 
 const HIDEABLE_NAV_PATHS = ["/hardware", "/tools", "/hongguo-player", "/system-optimizer", "/delta-force", "/steam", "/epic-free", "/custom"];
-const getNavStorageKey = (path: string) => `nexbox_nav_visible_${path.replace(/\//g, "").replace(/-/g, "_")}`;
+const getNavStorageKey = (path: string) => `luanzhi_nav_visible_${path.replace(/\//g, "").replace(/-/g, "_")}`;
 
 // 同步从 localStorage 预填充导航可见性：store 的读取是异步的，若首帧用空对象初始化，
 // 过滤条件 `navVisibility[path] !== false` 会把全部按钮（含默认隐藏的“自定义页面”）先渲染出来，
@@ -61,7 +61,7 @@ interface DragState {
   startY: number;
 }
 
-const NAV_ORDER_KEY = "nexbox_nav_order";
+const NAV_ORDER_KEY = "luanzhi_nav_order";
 const NAV_DRAG_LONG_PRESS_MS = 300;
 const NAV_DRAG_MOVE_ACTIVATE_PX = 12;
 
@@ -220,22 +220,22 @@ export function Sidebar() {
   const { jellyBounceEnabled } = useBackground();
   const { getActiveColor, getHoverColor, getContrastTextColor } = useThemeColor();
   // 默认显示文字标签（未配置过时为开；显式存过 "false" 的用户保持关闭）
-  const [showLabel, setShowLabel] = useState(() => localStorage.getItem("nexbox_sidebar_show_label") !== "false");
+  const [showLabel, setShowLabel] = useState(() => localStorage.getItem("luanzhi_sidebar_show_label") !== "false");
   const [navPosition, setNavPosition] = useState<"left" | "top">("left");
 
   useEffect(() => {
     (async () => {
-      let v = await store.get<boolean>("nexbox_sidebar_show_label");
+      let v = await store.get<boolean>("luanzhi_sidebar_show_label");
       if (v !== null && v !== undefined) {
         setShowLabel(v);
       } else {
-        setShowLabel(localStorage.getItem("nexbox_sidebar_show_label") !== "false");
+        setShowLabel(localStorage.getItem("luanzhi_sidebar_show_label") !== "false");
       }
-      let nv = await store.get<string>("nexbox_nav_position");
+      let nv = await store.get<string>("luanzhi_nav_position");
       if (nv === "top" || nv === "left") {
         setNavPosition(nv);
       } else {
-        setNavPosition(localStorage.getItem("nexbox_nav_position") === "top" ? "top" : "left");
+        setNavPosition(localStorage.getItem("luanzhi_nav_position") === "top" ? "top" : "left");
       }
     })();
   }, []);
@@ -262,7 +262,7 @@ export function Sidebar() {
       containerEl.classList.add("jelly-bouncing");
     }
   }, [jellyBounceEnabled]);
-
+  
   useEffect(() => {
     const handler = (e: CustomEvent) => {
       setShowLabel(e.detail === true);
@@ -285,7 +285,7 @@ export function Sidebar() {
   }, []);
 
   const isTop = navPosition === "top";
-
+  
   const [navVisibility, setNavVisibility] = useState<Record<string, boolean>>(readInitialNavVisibility);
   const [navOrder, setNavOrder] = useState<string[] | null>(null);
 
@@ -307,7 +307,7 @@ export function Sidebar() {
       setNavVisibility(initial);
 
       // 读取导航栏排序
-      let orderStr = await store.get<string>("nexbox_nav_order");
+      let orderStr = await store.get<string>("luanzhi_nav_order");
       if (orderStr) {
         try {
           const parsed = JSON.parse(orderStr) as string[];
@@ -322,7 +322,7 @@ export function Sidebar() {
               const bi = allPaths.indexOf(b);
               return (ai < 0 ? Number.MAX_SAFE_INTEGER : ai) - (bi < 0 ? Number.MAX_SAFE_INTEGER : bi);
             });
-            await store.set("nexbox_nav_order", JSON.stringify(parsed));
+            await store.set("luanzhi_nav_order", JSON.stringify(parsed));
             await store.save();
           }
           setNavOrder(parsed);
@@ -356,7 +356,7 @@ export function Sidebar() {
   useEffect(() => {
     const handler = async () => {
       try {
-        let saved = await store.get<string>("nexbox_nav_order");
+        let saved = await store.get<string>("luanzhi_nav_order");
         if (saved) {
           setNavOrder(JSON.parse(saved));
         } else {

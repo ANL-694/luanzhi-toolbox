@@ -5,7 +5,7 @@
 // - 检测到游戏或启动器进程运行时拒绝清理；
 // - 始终保留 PSOCache 根目录本身与顶层 .ini（含 UserSystemSettingHD.ini），只逐项处理其余内容；
 // - 回收站用 shell32!SHFileOperationW（FO_DELETE + FOF_ALLOWUNDO），永久删除走 fs + 重启调度兜底；
-// - 路径记录保存在 %LOCALAPPDATA%\NexBox\pso_cache_path.txt。
+// - 路径记录保存在 %LOCALAPPDATA%\Luanzhi\pso_cache_path.txt。
 // 目标位于用户可访问目录，无需管理员权限。
 use serde::{Deserialize, Serialize};
 use std::collections::{HashSet, VecDeque};
@@ -56,7 +56,7 @@ const LAUNCHER_PROCS: &[&str] = &["wegame", "wemezone", "tensafe", "tensafewatch
 // ─── 路径记录 ───
 
 fn storage_file() -> Option<PathBuf> {
-    dirs::data_local_dir().map(|d| d.join("NexBox").join("pso_cache_path.txt"))
+    dirs::data_local_dir().map(|d| d.join("Luanzhi").join("pso_cache_path.txt"))
 }
 
 fn load_saved_path() -> Option<String> {

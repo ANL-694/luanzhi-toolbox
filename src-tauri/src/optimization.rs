@@ -549,7 +549,7 @@ fn run_bcdedit_admin(args: &str) -> Result<String, String> {
         "Start-Process bcdedit -ArgumentList '{}' -Verb RunAs -Wait -WindowStyle Hidden",
         args
     );
-
+    
     let result = Command::new("powershell")
         .args(&["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &ps_script])
         .creation_flags(CREATE_NO_WINDOW)
@@ -801,7 +801,7 @@ pub async fn optimize_ace_processes() -> Result<AceOptimizeResult, String> {
         return Err("此功能仅支持 Windows 系统".to_string());
     }
     if !is_admin() {
-        return Err("修改 ACE 进程需要管理员权限。当前 NexBox 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
+        return Err("修改 ACE 进程需要管理员权限。当前 Luanzhi 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
     }
 
     let mut optimized_processes = Vec::new();
@@ -850,7 +850,7 @@ pub async fn set_ace_efficiency_mode() -> Result<AceEfficiencyResult, String> {
         return Err("此功能仅支持 Windows 系统".to_string());
     }
     if !is_admin() {
-        return Err("修改 ACE 进程需要管理员权限。当前 NexBox 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
+        return Err("修改 ACE 进程需要管理员权限。当前 Luanzhi 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
     }
 
     let mut found = 0u32;
@@ -2199,22 +2199,22 @@ fn detect_and_optimize_ace_processes() -> Vec<String> {
 fn ace_auto_detect_loop(config: AceAutoDetectConfig, generation: u64) {
     // 启动时立即标记为运行中
     set_auto_detect_running(true);
-
+    
     loop {
         if AUTO_DETECT_GENERATION.load(Ordering::Relaxed) != generation {
             break;
         }
-
+        
         thread::sleep(Duration::from_secs(ACE_DETECT_INTERVAL_SECS));
-
+        
         if AUTO_DETECT_GENERATION.load(Ordering::Relaxed) != generation {
             break;
         }
-
+        
         if !config.enabled {
             continue;
         }
-
+        
         let optimized = detect_and_optimize_ace_processes();
         update_auto_detect_stats(optimized);
     }
@@ -2258,22 +2258,22 @@ pub async fn set_ace_auto_detect(app: tauri::AppHandle, enabled: bool) -> Result
     if current == enabled {
         return Ok(()); // 状态未变，无需处理
     }
-
+    
     let gen = AUTO_DETECT_GENERATION.fetch_add(1, Ordering::Relaxed) + 1;
-
+    
     let config = AceAutoDetectConfig { enabled };
-
+    
     {
         let mut cfg = AUTO_DETECT_CONFIG.lock().map_err(|e| e.to_string())?;
         *cfg = Some(config.clone());
     }
-
+    
     // 更新内存状态（立即生效，供 status 读取）
     AUTO_DETECT_ENABLED.store(enabled, Ordering::Relaxed);
-
+    
     // 持久化保存（异步，不阻塞）
     save_persisted_config(&app, &config).await;
-
+    
     if enabled {
         thread::spawn(move || {
             // 捕获 panic，防止线程意外退出
@@ -2285,7 +2285,7 @@ pub async fn set_ace_auto_detect(app: tauri::AppHandle, enabled: bool) -> Result
     } else {
         set_auto_detect_running(false);
     }
-
+    
     Ok(())
 }
 
@@ -2293,10 +2293,10 @@ pub async fn set_ace_auto_detect(app: tauri::AppHandle, enabled: bool) -> Result
 pub async fn get_ace_auto_detect_status(_app: tauri::AppHandle) -> Result<AceAutoDetectStatus, String> {
     // 直接读取内存状态，避免 store 读取竞争
     let enabled = AUTO_DETECT_ENABLED.load(Ordering::Relaxed);
-
+    
     let stats = AUTO_DETECT_STATS.lock().map_err(|e| e.to_string())?;
     let stats = stats.clone().unwrap_or_default();
-
+    
     Ok(AceAutoDetectStatus {
         enabled,
         is_running: stats.is_running && enabled,
@@ -2309,18 +2309,18 @@ pub async fn get_ace_auto_detect_status(_app: tauri::AppHandle) -> Result<AceAut
 #[tauri::command]
 pub async fn init_ace_auto_detect(app: tauri::AppHandle) -> Result<(), String> {
     let config = load_persisted_config(&app).await;
-
+    
     // 初始化内存状态
     AUTO_DETECT_ENABLED.store(config.enabled, Ordering::Relaxed);
-
+    
     if config.enabled {
         let gen = AUTO_DETECT_GENERATION.fetch_add(1, Ordering::Relaxed) + 1;
-
+        
         {
             let mut cfg = AUTO_DETECT_CONFIG.lock().map_err(|e| e.to_string())?;
             *cfg = Some(config.clone());
         }
-
+        
         thread::spawn(move || {
             let _ = panic::catch_unwind(|| {
                 ace_auto_detect_loop(config, gen);
@@ -2328,7 +2328,7 @@ pub async fn init_ace_auto_detect(app: tauri::AppHandle) -> Result<(), String> {
             set_auto_detect_running(false);
         });
     }
-
+    
     Ok(())
 }
 
@@ -2470,7 +2470,7 @@ pub async fn limit_ace_priority() -> Result<AcePartialResult, String> {
         return Err("此功能仅支持 Windows 系统".to_string());
     }
     if !is_admin() {
-        return Err("修改 ACE 进程需要管理员权限。当前 NexBox 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
+        return Err("修改 ACE 进程需要管理员权限。当前 Luanzhi 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
     }
 
     let mut found = 0u32;
@@ -2520,7 +2520,7 @@ pub async fn restrict_ace_affinity_with_mask(mask: u64) -> Result<AcePartialResu
 /// ACE 亲和性限制的统一实现：直接 Win32 API，不走 PowerShell
 fn restrict_ace_affinity_impl(mask: u64, ok_template: &str) -> Result<AcePartialResult, String> {
     if !is_admin() {
-        return Err("修改 ACE 进程需要管理员权限。当前 NexBox 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
+        return Err("修改 ACE 进程需要管理员权限。当前 Luanzhi 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
     }
 
     let mut found = 0u32;
@@ -2583,7 +2583,7 @@ pub async fn apply_ace_registry_limits() -> Result<PerfTweakResult, String> {
         return Err("此功能仅支持 Windows 系统".to_string());
     }
     if !is_admin() {
-        return Err("写入注册表需要管理员权限。当前 NexBox 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
+        return Err("写入注册表需要管理员权限。当前 Luanzhi 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
     }
 
     for &(proc_name, values) in ACE_IFEO_PERF {
@@ -2610,7 +2610,7 @@ pub async fn restore_ace_registry_limits() -> Result<PerfTweakResult, String> {
         return Err("此功能仅支持 Windows 系统".to_string());
     }
     if !is_admin() {
-        return Err("写入注册表需要管理员权限。当前 NexBox 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
+        return Err("写入注册表需要管理员权限。当前 Luanzhi 未以管理员身份运行，请右键「以管理员身份运行」后重试".to_string());
     }
 
     for &(proc_name, values) in ACE_IFEO_PERF {
@@ -2899,7 +2899,7 @@ pub async fn unlock_laptop_power_plan() -> Result<LaptopPowerLockStatus, String>
             value: Some(0),
         }),
         other => Err(format!(
-            "解锁未生效（当前注册表值: {:?}）。请以管理员身份运行 NexBox 后重试",
+            "解锁未生效（当前注册表值: {:?}）。请以管理员身份运行 Luanzhi 后重试",
             other
         )),
     }
@@ -3172,7 +3172,7 @@ pub async fn import_power_plan(app: tauri::AppHandle, plan_id: String) -> Result
             std::thread::sleep(std::time::Duration::from_millis(800));
 
             let system_plans_after = get_system_plans_internal();
-
+            
             let mut new_guid: Option<String> = None;
             for (guid, _, _) in &system_plans_after {
                 if !guids_before.contains(guid) {
@@ -3289,7 +3289,7 @@ pub async fn import_and_activate_power_plan(app: tauri::AppHandle, plan_id: Stri
                     }
                     std::thread::sleep(std::time::Duration::from_millis(800));
                     let system_plans_after = get_system_plans_internal();
-
+                    
                     let mut new_guid: Option<String> = None;
                     for (guid, _, _) in &system_plans_after {
                         if !guids_before.contains(guid) {
@@ -3335,7 +3335,7 @@ pub struct PerfTweakResult {
 fn run_ps_script(script: &str) -> Result<std::process::Output, String> {
     let ps_path = get_powershell_path();
     let tmp_dir = std::env::temp_dir();
-    let script_path = tmp_dir.join(format!("nexbox_{}.ps1", std::process::id()));
+    let script_path = tmp_dir.join(format!("luanzhi_{}.ps1", std::process::id()));
     fs::write(&script_path, script).map_err(|e| format!("写入临时脚本失败: {}", e))?;
     let result = Command::new(&ps_path)
         .args(&["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", &script_path.to_string_lossy()])
@@ -3357,7 +3357,7 @@ pub(crate) fn run_simple_feature(script: &str) -> Result<PerfTweakResult, String
         let err_msg = if !stderr.trim().is_empty() { stderr.trim().to_string() } else { stdout.trim().to_string() };
         let lower = err_msg.to_lowercase();
         if lower.contains("access denied") || lower.contains("denied") || lower.contains("拒绝访问") || lower.contains("权限不足") {
-            Err("需要管理员权限，请以管理员身份运行 NexBox".to_string())
+            Err("需要管理员权限，请以管理员身份运行 Luanzhi".to_string())
         } else {
             Err(format!("操作失败: {}", err_msg))
         }
@@ -4838,7 +4838,7 @@ fn elevated_reg_import(reg_path: &Path) -> Result<(), String> {
     if unsafe { ShellExecuteExW(&mut sei) }.is_err() {
         let code = unsafe { GetLastError() };
         return Err(format!(
-            "需要管理员权限：UAC 授权未完成（错误码 {}）。请以管理员身份运行 NexBox 后重试。",
+            "需要管理员权限：UAC 授权未完成（错误码 {}）。请以管理员身份运行 Luanzhi 后重试。",
             code
         ));
     }
@@ -5011,7 +5011,7 @@ pub async fn apply_registry_tweak(
         if let Err(e) = apply_reg_content(&content) {
             if is_access_denied_err(&e) {
                 // 拒绝访问：进程未提权或键 ACL 受保护 → 提权 reg.exe 导入展开后的内容（弹一次 UAC）
-                let path = write_temp_reg(&content, &format!("nexbox_{}", name))?;
+                let path = write_temp_reg(&content, &format!("luanzhi_{}", name))?;
                 elevated_reg_import(&path)?;
             } else {
                 return Err(e);
@@ -5056,7 +5056,7 @@ pub async fn restore_registry_tweak(
         let (content, skipped) = filter_restore_content(&name, &raw, &[]);
         if let Err(e) = apply_reg_content(&content) {
             if is_access_denied_err(&e) {
-                let path = write_temp_reg(&content, &format!("nexbox_restore_{}", name))?;
+                let path = write_temp_reg(&content, &format!("luanzhi_restore_{}", name))?;
                 elevated_reg_import(&path)?;
             } else {
                 return Err(e);
@@ -5205,7 +5205,7 @@ pub async fn batch_apply_registry_tweaks(
                 .collect::<Result<Vec<String>, String>>()
                 .map(|parts| parts.join("\r\n"));
             match merged_content
-                .and_then(|c| write_temp_reg(&c, "nexbox_batch_import"))
+                .and_then(|c| write_temp_reg(&c, "luanzhi_batch_import"))
                 .and_then(|p| elevated_reg_import(&p))
             {
                 Ok(()) => {
@@ -5285,7 +5285,7 @@ pub async fn batch_restore_registry_tweaks(
                 .collect::<Result<Vec<String>, String>>()
                 .map(|parts| parts.join("\r\n"));
             match merged_content
-                .and_then(|c| write_temp_reg(&c, "nexbox_batch_restore"))
+                .and_then(|c| write_temp_reg(&c, "luanzhi_batch_restore"))
                 .and_then(|p| elevated_reg_import(&p))
             {
                 Ok(()) => {
@@ -5388,7 +5388,7 @@ pub fn restart_graphics_driver() -> Result<PerfTweakResult, String> {
                 let action = if enable { "启用" } else { "禁用" };
                 if e.code() == HRESULT_ACCESS_DENIED {
                     format!(
-                        "{}显示适配器失败：权限不足，请以管理员身份运行 NexBox 后重试（{}）",
+                        "{}显示适配器失败：权限不足，请以管理员身份运行 Luanzhi 后重试（{}）",
                         action, e
                     )
                 } else {

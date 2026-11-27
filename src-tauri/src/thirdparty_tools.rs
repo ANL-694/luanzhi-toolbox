@@ -22,7 +22,7 @@ pub struct ThirdPartyTool {
 
 fn get_tools_directory() -> PathBuf {
     let mut path = dirs::data_local_dir().unwrap_or_else(|| PathBuf::from("."));
-    path.push("NexBox");
+    path.push("Luanzhi");
     path.push("Tools");
     if !path.exists() {
         let _ = fs::create_dir_all(&path);

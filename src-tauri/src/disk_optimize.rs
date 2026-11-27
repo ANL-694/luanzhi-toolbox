@@ -155,7 +155,7 @@ pub async fn optimize_disk(
     model: String,
 ) -> Result<DiskOptimizeResult, String> {
     if !optimization::is_admin() {
-        return Err("此操作需要管理员权限，请以管理员身份运行 NexBox 后重试".to_string());
+        return Err("此操作需要管理员权限，请以管理员身份运行 Luanzhi 后重试".to_string());
     }
 
     let letter = drive_letter.trim().trim_end_matches(':').to_string();

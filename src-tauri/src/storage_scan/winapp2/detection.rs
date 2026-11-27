@@ -152,7 +152,7 @@ mod tests {
     #[test]
     fn detects_existing_temp_file() {
         let svc = DetectionService::new();
-        let probe = std::env::temp_dir().join("nexbox_detection_probe");
+        let probe = std::env::temp_dir().join("luanzhi_detection_probe");
         let _ = std::fs::File::create(&probe);
         assert!(svc.check_file(&probe.to_string_lossy()));
 

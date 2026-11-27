@@ -150,7 +150,7 @@ fn is_excluded_process(name: &str) -> bool {
         "taskmgr", "systemsettings", "windowsterminal", "cmd", "powershell",
         "catpawai", "textinputhost", "shell", "memory compression",
         "registry", "memcompression", "idle", "system", "ntoskrnl",
-        "interrupt", "dpcs", "nexbox",
+        "interrupt", "dpcs", "luanzhi",
     ];
     let stem = strip_exe_suffix(name);
     EXCLUDED.iter().any(|e| stem.eq_ignore_ascii_case(e))
@@ -160,7 +160,7 @@ fn is_excluded_process(name: &str) -> bool {
 fn is_non_game_process(name: &str) -> bool {
     const NON_GAME_PROCESSES: &[&str] = &[
         "explorer.exe", "dwm.exe", "windowsterminal.exe", "cmd.exe",
-        "powershell.exe", "conhost.exe", "catpawai.exe", "nexbox.exe",
+        "powershell.exe", "conhost.exe", "catpawai.exe", "luanzhi.exe",
         "msedgewebview2.exe", "searchhost.exe", "shellexperiencehost.exe",
         "sihost.exe", "ctfmon.exe", "textinputhost.exe",
         "applicationframehost.exe", "winlogon.exe", "fontdrvhost.exe",
@@ -353,7 +353,7 @@ mod etw {
 
     /// ETW 实时会话名（私有会话；停启/崩溃后靠「先停同名旧会话」防残留）
     fn session_name() -> Vec<u16> {
-        "NexBox_FPS\0".encode_utf16().collect()
+        "Luanzhi_FPS\0".encode_utf16().collect()
     }
 
     /// GUID 比较（windows-sys 0.59 的 GUID 未实现 PartialEq）

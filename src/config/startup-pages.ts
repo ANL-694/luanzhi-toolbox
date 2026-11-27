@@ -23,4 +23,4 @@ export const STARTUP_PAGES: StartupPageOption[] = [
 /** 白名单：防止历史脏数据把启动页跳到不存在的路由 */
 export const STARTUP_PAGE_VALUES: string[] = STARTUP_PAGES.map((p) => p.value);
 
-export const STARTUP_PAGE_STORE_KEY = "nexbox_startup_page";
+export const STARTUP_PAGE_STORE_KEY = "luanzhi_startup_page";

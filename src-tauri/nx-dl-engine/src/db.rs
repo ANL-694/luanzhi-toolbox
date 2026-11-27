@@ -50,7 +50,7 @@ struct TaskState {
     segments_epoch: i64,
     #[serde(default)]
     segments: Vec<SegmentRow>,
-    // ── NexBox 扩展：重启后恢复任务所需的元数据（上游存 tasks 表同款字段）──
+    // ── Luanzhi 扩展：重启后恢复任务所需的元数据（上游存 tasks 表同款字段）──
     #[serde(default)]
     url: String,
     #[serde(default)]

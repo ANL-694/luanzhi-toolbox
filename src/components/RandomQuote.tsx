@@ -77,11 +77,11 @@ export function useRandomQuoteEnabled() {
   useEffect(() => {
     (async () => {
       let enabled = true;
-      const saved = await store.get<boolean>("nexbox_random_quote_enabled");
+      const saved = await store.get<boolean>("luanzhi_random_quote_enabled");
       if (saved !== null && saved !== undefined) {
         enabled = saved;
       } else {
-        const ls = localStorage.getItem("nexbox_random_quote_enabled");
+        const ls = localStorage.getItem("luanzhi_random_quote_enabled");
         if (ls !== null) enabled = ls === "true";
       }
       setState((s) => ({ ...s, enabled, ready: true }));

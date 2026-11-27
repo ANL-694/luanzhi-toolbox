@@ -53,8 +53,8 @@ import { IS_STORE_BUILD } from "@/lib/build-flags";
 import type { ViewItem } from "@/components/special/view-types";
 import { useAdaptiveTextColor } from "@/hooks/use-adaptive-text-color";
 
-const STORE_KEY = "nexbox_builtin_tools_order";
-const LS_KEY = "nexbox_builtin_tools_order";
+const STORE_KEY = "luanzhi_builtin_tools_order";
+const LS_KEY = "luanzhi_builtin_tools_order";
 
 const defaultTools: ViewItem[] = [
   {

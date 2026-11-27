@@ -1165,7 +1165,7 @@
     "title": "Display Filter",
     "enable": "Enable Filter",
     "presets": "Presets",
-    "groupNexbox": "Luanzhi Toolbox",
+    "groupLuanzhi": "Luanzhi Toolbox",
     "groupChampion": "Champion Tuning",
     "shadowBoost": "Shadow Boost",
     "currentSettings": "Current Settings",

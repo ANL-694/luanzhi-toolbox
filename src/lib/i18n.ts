@@ -3,7 +3,7 @@ import { initReactI18next } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 
 const STORAGE_KEY = "i18nextLng";
-const LANGUAGE_MODE_STORAGE_KEY = "nexbox_language_mode";
+const LANGUAGE_MODE_STORAGE_KEY = "luanzhi_language_mode";
 const SYSTEM_LANGUAGE = "system";
 
 /** 语言包按需加载：静态 import 会让每个常驻窗口都解析并常驻全部 6 份 JSON */

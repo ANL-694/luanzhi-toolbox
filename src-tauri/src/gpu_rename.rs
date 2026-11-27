@@ -45,84 +45,37 @@ pub struct GpuOption {
 fn get_appdata_backup_path() -> Result<PathBuf, String> {
     let appdata_dir = dirs::config_dir()
         .ok_or("无法获取 APPDATA 目录")?
-        .join("NexBox");
+        .join("Luanzhi");
     std::fs::create_dir_all(&appdata_dir)
         .map_err(|e| format!("创建数据目录失败: {}", e))?;
     Ok(appdata_dir.join("gpu_rename_backup.json"))
 }
 
-fn get_install_dir_backup_path() -> Option<PathBuf> {
-    std::env::current_exe().ok()?.parent().map(|p| p.join("gpu_rename_backup.json"))
-}
-
-/// 备份数据：新版为多显卡数组；旧版为单个对象（兼容迁移）
-enum BackupData {
-    Multi(Vec<GpuBackupEntry>),
-    /// 旧版单条备份（仅记录一个原始名称）
-    Legacy(String),
-}
-
-fn read_backup_from(path: &std::path::Path) -> Option<BackupData> {
+fn read_backup_from(path: &std::path::Path) -> Option<Vec<GpuBackupEntry>> {
     if !path.exists() {
         return None;
     }
     let content = std::fs::read_to_string(path).ok()?;
-    // 新版：多显卡数组
-    if let Ok(entries) = serde_json::from_str::<Vec<GpuBackupEntry>>(&content) {
-        if !entries.is_empty() {
-            return Some(BackupData::Multi(entries));
-        }
-    }
-    // 旧版：单个对象，仅提取原始名称
-    #[derive(serde::Deserialize)]
-    struct LegacyGpuInfo {
-        original_name: String,
-    }
-    if let Ok(info) = serde_json::from_str::<LegacyGpuInfo>(&content) {
-        return Some(BackupData::Legacy(info.original_name));
-    }
-    None
+    serde_json::from_str::<Vec<GpuBackupEntry>>(&content)
+        .ok()
+        .filter(|entries| !entries.is_empty())
 }
 
 fn save_backup(entries: &[GpuBackupEntry]) -> Result<(), String> {
     let json = serde_json::to_string_pretty(entries)
         .map_err(|e| format!("序列化备份数据失败: {}", e))?;
 
-    // 写入 %APPDATA%/NexBox/ — 持久保留
+    // 写入 %APPDATA%/Luanzhi/ — 持久保留
     let appdata_path = get_appdata_backup_path()?;
     fs::write(&appdata_path, &json)
         .map_err(|e| format!("写入备份文件失败: {}", e))?;
 
-    // 同时也写一份到安装目录 — 方便用户直接查看
-    if let Some(install_path) = get_install_dir_backup_path() {
-        let _ = fs::write(&install_path, &json);
-    }
-
     Ok(())
 }
 
-fn load_backup() -> Result<Option<BackupData>, String> {
-    // 优先从 %APPDATA% 读取
-    if let Ok(appdata_path) = get_appdata_backup_path() {
-        if let Some(info) = read_backup_from(&appdata_path) {
-            return Ok(Some(info));
-        }
-    }
-
-    // 回退到安装目录（兼容旧版本）
-    if let Some(install_path) = get_install_dir_backup_path() {
-        if let Some(info) = read_backup_from(&install_path) {
-            // 自动迁移到 %APPDATA%（保持原始内容，旧版格式无需转换）
-            if let Ok(appdata_path) = get_appdata_backup_path() {
-                if let Ok(content) = std::fs::read_to_string(&install_path) {
-                    let _ = std::fs::write(&appdata_path, content);
-                }
-            }
-            return Ok(Some(info));
-        }
-    }
-
-    Ok(None)
+fn load_backup() -> Result<Option<Vec<GpuBackupEntry>>, String> {
+    let appdata_path = get_appdata_backup_path()?;
+    Ok(read_backup_from(&appdata_path))
 }
 
 #[cfg(target_os = "windows")]
@@ -130,9 +83,9 @@ fn find_gpu_registry_keys() -> Result<Vec<(RegKey, String, bool)>, String> {
     let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
     let enum_key = hklm.open_subkey("SYSTEM\\CurrentControlSet\\Enum\\PCI")
         .map_err(|e| format!("打开注册表键失败: {}", e))?;
-
+    
     let mut gpu_keys = Vec::new();
-
+    
     // 支持的显卡厂商 PCI Vendor ID: NVIDIA(10DE)、AMD(1002)、Intel(8086)
     let supported_vendors = ["VEN_10DE", "VEN_1002", "VEN_8086"];
     // 排除关键词：USB控制器等非显卡设备、网卡（Intel 网卡同为 VEN_8086，
@@ -152,7 +105,7 @@ fn find_gpu_registry_keys() -> Result<Vec<(RegKey, String, bool)>, String> {
         "nvidia", "geforce", "gtx", "rtx", "amd", "radeon",
         "uhd graphics", "iris", "hd graphics", "arc", "graphics",
     ];
-
+    
     for vendor_result in enum_key.enum_keys() {
         let vendor_key_name = match vendor_result {
             Ok(name) => name,
@@ -162,13 +115,13 @@ fn find_gpu_registry_keys() -> Result<Vec<(RegKey, String, bool)>, String> {
             Ok(key) => key,
             Err(_) => continue,
         };
-
+        
         // 只处理 NVIDIA / AMD 厂商
         let vendor_upper = vendor_key_name.to_uppercase();
         if !supported_vendors.iter().any(|v| vendor_upper.contains(v)) {
             continue;
         }
-
+        
         for device_result in vendor_key.enum_keys() {
             let device_key_name = match device_result {
                 Ok(name) => name,
@@ -179,7 +132,7 @@ fn find_gpu_registry_keys() -> Result<Vec<(RegKey, String, bool)>, String> {
                 Err(_) => continue,
             };
             let key_path = vendor_key_name.clone() + "\\" + &device_key_name;
-
+            
             // 排除 USB 控制器等非显卡设备
             let mut is_excluded = false;
             if let Ok(device_desc) = device_key.get_value::<String, _>("DeviceDesc") {
@@ -199,7 +152,7 @@ fn find_gpu_registry_keys() -> Result<Vec<(RegKey, String, bool)>, String> {
             if is_excluded {
                 continue;
             }
-
+            
             // 判断是否为显卡：
             // 1. 优先按 ClassGUID（显卡类 {4d36e968-...}）判断，NVIDIA / AMD 通用
             // 2. 回退按名称关键词判断（AMD 的 DeviceDesc 通常是硬件路径，需靠 FriendlyName 兜底）
@@ -237,7 +190,7 @@ fn find_gpu_registry_keys() -> Result<Vec<(RegKey, String, bool)>, String> {
                     }
                 }
             }
-
+            
             if is_gpu {
                 // 通过 LocationInformation 判断是否为核显（集成显卡）
                 // 核显的 LocationInformation 通常包含 "Internal Graphics" 或 "on board"
@@ -250,7 +203,7 @@ fn find_gpu_registry_keys() -> Result<Vec<(RegKey, String, bool)>, String> {
             }
         }
     }
-
+    
     Ok(gpu_keys)
 }
 
@@ -364,15 +317,12 @@ fn read_gpu_name(key: &RegKey) -> Option<String> {
     None
 }
 
-/// 应用备份信息到显卡列表：
-/// - Multi：按 key_path 精确映射原始名（is_backed_up 与 original_name 恒一致）
-/// - Legacy：旧版单条备份无法按 key_path 映射，仅主显卡（优先独显）视为已备份并附上
-///   原始名，与 Legacy 恢复逻辑（只恢复第一张独显）保持一致，
-///   避免出现「已备份但右侧没有原始显卡」的显示不一致。
+/// 应用当前备份信息到显卡列表：按 key_path 精确映射原始名，
+/// 保证 is_backed_up 与 original_name 状态一致。
 #[cfg(target_os = "windows")]
-fn apply_backup_to_list(list: &mut Vec<GpuInfo>, backup: &Option<BackupData>) {
+fn apply_backup_to_list(list: &mut Vec<GpuInfo>, backup: &Option<Vec<GpuBackupEntry>>) {
     let mut backup_map: std::collections::HashMap<String, String> = std::collections::HashMap::new();
-    if let Some(BackupData::Multi(entries)) = backup {
+    if let Some(entries) = backup {
         for e in entries {
             backup_map.insert(e.key_path.clone(), e.original_name.clone());
         }
@@ -381,16 +331,6 @@ fn apply_backup_to_list(list: &mut Vec<GpuInfo>, backup: &Option<BackupData>) {
         let original_name = backup_map.get(&g.key_path).cloned();
         g.original_name = original_name.clone();
         g.is_backed_up = original_name.is_some();
-    }
-    if let Some(BackupData::Legacy(legacy_name)) = backup {
-        let primary_index = list
-            .iter()
-            .position(|g| !g.is_integrated)
-            .unwrap_or(0);
-        if let Some(primary) = list.get_mut(primary_index) {
-            primary.is_backed_up = true;
-            primary.original_name = Some(legacy_name.clone());
-        }
     }
 }
 
@@ -448,7 +388,7 @@ fn get_gpu_list_from_wmi() -> Vec<GpuInfo> {
             .then_with(|| a.name.cmp(&b.name))
     });
 
-    // 应用备份信息（Multi 按 key_path 映射；Legacy 仅标记主显卡并附上原始名）
+    // 应用备份信息：按 key_path 精确映射原始名称。
     apply_backup_to_list(&mut list, &backup);
 
     log::info!(
@@ -474,7 +414,7 @@ fn get_gpu_list_inner() -> Result<Vec<GpuInfo>, String> {
         return Err("未找到显卡注册表信息".to_string());
     }
 
-    // 备份信息由 apply_backup_to_list 统一处理（Multi 按 key_path 映射；Legacy 仅主显卡）
+    // 备份信息由 apply_backup_to_list 按 key_path 精确映射。
     let backup = load_backup()?;
 
     let mut list: Vec<GpuInfo> = Vec::new();
@@ -503,7 +443,7 @@ fn get_gpu_list_inner() -> Result<Vec<GpuInfo>, String> {
             .then_with(|| a.name.cmp(&b.name))
     });
 
-    // 应用备份信息（Multi 按 key_path 映射；Legacy 仅标记主显卡并附上原始名）
+    // 应用备份信息：按 key_path 精确映射原始名称。
     apply_backup_to_list(&mut list, &backup);
 
     Ok(list)
@@ -829,13 +769,9 @@ pub async fn apply_gpu_rename(
 
     let backup = load_backup()?;
 
-    // 已有备份：Multi 按 key_path 复用；Legacy 旧版无法按 key_path 映射，或首次无备份，则重建
-    let mut entries: Vec<GpuBackupEntry> = match backup {
-        Some(BackupData::Multi(e)) => e,
-        Some(BackupData::Legacy(_)) | None => Vec::new(),
-    };
+    let mut entries: Vec<GpuBackupEntry> = backup.unwrap_or_default();
 
-    // 备份为空（首次应用 / 旧版格式）时，先枚举全部显卡（按 key_path 区分核显/独显）
+    // 首次应用时先枚举全部显卡，按 key_path 区分核显/独显。
     if entries.is_empty() {
         let gpu_keys = find_gpu_registry_keys()?;
         entries = gpu_keys
@@ -1022,34 +958,11 @@ pub async fn restore_gpu_name() -> Result<GpuRenameResult, String> {
     let backup = load_backup()?;
 
     let result = match backup {
-        Some(BackupData::Multi(entries)) => {
+        Some(entries) => {
             restore_gpu_by_entries(&entries)?;
             GpuRenameResult {
                 success: true,
                 message: format!("显卡名称已恢复为原始名称（共 {} 张显卡）", entries.len()),
-            }
-        }
-        Some(BackupData::Legacy(original_name)) => {
-            // Legacy 备份无 key_path 信息，只能恢复第一张 GPU（优先独显）
-            #[cfg(target_os = "windows")]
-            {
-                let gpu_keys = find_gpu_registry_keys()?;
-                let target_key_path = gpu_keys
-                    .iter()
-                    .find(|(_, _, is_integrated)| !is_integrated)
-                    .or_else(|| gpu_keys.first())
-                    .map(|(_, key_path, _)| key_path.clone())
-                    .ok_or_else(|| "未找到可恢复的显卡".to_string())?;
-                rename_gpu(&original_name, &target_key_path)?;
-            }
-            #[cfg(not(target_os = "windows"))]
-            {
-                let _ = original_name;
-                return Err("此功能仅支持 Windows 系统".to_string());
-            }
-            GpuRenameResult {
-                success: true,
-                message: format!("显卡名称已恢复为: {}", original_name),
             }
         }
         None => {
@@ -1060,12 +973,9 @@ pub async fn restore_gpu_name() -> Result<GpuRenameResult, String> {
         }
     };
 
-    // 删除两处的备份文件
+    // 删除当前备份文件。
     if let Ok(appdata_path) = get_appdata_backup_path() {
         let _ = fs::remove_file(appdata_path);
-    }
-    if let Some(install_path) = get_install_dir_backup_path() {
-        let _ = fs::remove_file(install_path);
     }
 
     Ok(result)

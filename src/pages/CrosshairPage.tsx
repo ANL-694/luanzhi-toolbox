@@ -203,11 +203,11 @@ export default function CrosshairPage() {
 
   useEffect(() => {
     (async () => {
-      let v = await store.get<boolean>("nexbox_auto_crosshair");
+      let v = await store.get<boolean>("luanzhi_auto_crosshair");
       if (v !== null && v !== undefined) {
         setAutoApplyOnStartup(v);
       } else {
-        setAutoApplyOnStartup(localStorage.getItem("nexbox_auto_crosshair") === "true");
+        setAutoApplyOnStartup(localStorage.getItem("luanzhi_auto_crosshair") === "true");
       }
     })();
   }, []);
@@ -667,8 +667,8 @@ export default function CrosshairPage() {
                   onChange={(e) => {
                     const val = e.target.checked;
                     setAutoApplyOnStartup(val);
-                    localStorage.setItem("nexbox_auto_crosshair", val ? "true" : "false");
-                    store.set("nexbox_auto_crosshair", val).then(() => store.save());
+                    localStorage.setItem("luanzhi_auto_crosshair", val ? "true" : "false");
+                    store.set("luanzhi_auto_crosshair", val).then(() => store.save());
                   }}
                   isDisabled={isLoading}
                 />

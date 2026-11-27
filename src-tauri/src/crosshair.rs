@@ -828,7 +828,7 @@ mod win32 {
             return Err("Failed to get module handle".to_string());
         }
 
-        let class_name = windows_sys::core::w!("NexBoxCrosshairOverlay");
+        let class_name = windows_sys::core::w!("LuanzhiCrosshairOverlay");
 
         let wnd_class = WNDCLASSW {
             style: CS_HREDRAW | CS_VREDRAW,
@@ -865,7 +865,7 @@ mod win32 {
                 | WS_EX_TOOLWINDOW
                 | WS_EX_NOACTIVATE,
             class_name,
-            windows_sys::core::w!("NexBox Crosshair"),
+            windows_sys::core::w!("Luanzhi Crosshair"),
             WS_POPUP,
             0,
             0,

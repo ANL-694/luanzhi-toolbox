@@ -1,4 +1,4 @@
-// NexBox - Windows 隐藏功能开关（Velocity 功能配置）模块
+// Luanzhi - Windows 隐藏功能开关（Velocity 功能配置）模块
 // 核心实现移植自 ViVe（https://github.com/thebookisclosed/ViVe）
 // Copyright (C) 2019-2025 @thebookisclosed，GPL-3.0
 // 通过 ntdll 的功能配置 API 与 FeatureManagement 注册表操作，

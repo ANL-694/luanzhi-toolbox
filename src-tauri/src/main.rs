@@ -16,7 +16,7 @@ fn main() {
     // 第一优先：初始化日志（在任何 Tauri 代码之前）
     // 这样即使 .build() 崩溃或 single-instance 插件退出，
     // 也能在日志文件中留下记录，便于排查。
-    // 日志路径：%LOCALAPPDATA%/NexBox/nexbox.log
+    // 日志路径：%LOCALAPPDATA%/Luanzhi/luanzhi.log
     // ═══════════════════════════════════════════════════════════════════
     init_early_logging();
 
@@ -24,7 +24,7 @@ fn main() {
         "═══════════════════════════════════════════════════════════════"
     );
     log::info!(
-        "[BOOT] nexbox.exe 启动 | pid={} exe={:?} cwd={:?} args={:?}",
+        "[BOOT] luanzhi.exe 启动 | pid={} exe={:?} cwd={:?} args={:?}",
         std::process::id(),
         std::env::current_exe().ok(),
         std::env::current_dir().ok(),
@@ -53,12 +53,12 @@ fn main() {
     #[cfg(windows)]
     set_packaged_aumid();
 
-    log::info!("[BOOT] 即将进入 nexbox_lib::run()");
-    nexbox_lib::run();
+    log::info!("[BOOT] 即将进入 luanzhi_lib::run()");
+    luanzhi_lib::run();
 }
 
 /// 检测当前进程是否已提权；未提权则通过 ShellExecuteW("runas") 以管理员重启自身。
-/// UAC 被拒绝或启动失败时直接退出（NexBox 的核心功能依赖管理员权限）。
+/// UAC 被拒绝或启动失败时直接退出（Luanzhi 的核心功能依赖管理员权限）。
 #[cfg(all(windows, not(debug_assertions)))]
 fn ensure_elevation() {
     use std::os::windows::ffi::OsStrExt;
@@ -123,7 +123,7 @@ fn ensure_elevation() {
 }
 
 /// 仅当 exe 位于 WindowsApps（MSIX 包内运行）时，把进程 AUMID 设为包 AUMID。
-/// 包 AUMID = PackageFamilyName!ApplicationId（如 MuLiuSaMa.NexBox_rkw8a3fpq7zcw!NexBox）。
+/// 包 AUMID = PackageFamilyName!ApplicationId（如 MuLiuSaMa.Luanzhi_rkw8a3fpq7zcw!Luanzhi）。
 /// PackageFamilyName 从包安装目录名解析（格式固定：<FamilyName>_<Version>_<Arch>__<Hash>，
 /// MSIX Identity Name 不允许下划线，故取首尾段拼接即可；哈希固定 13 字符无下划线）。
 /// ApplicationId 必须与 msix/AppxManifest.xml 的 <Application Id> 完全一致。
@@ -131,7 +131,7 @@ fn ensure_elevation() {
 fn set_packaged_aumid() {
     use windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
 
-    const APP_ID: &str = "NexBox"; // msix/build-msix.ps1 生成的 <Application Id="NexBox">
+    const APP_ID: &str = "Luanzhi"; // msix/build-msix.ps1 生成的 <Application Id="Luanzhi">
 
     let exe = match std::env::current_exe() {
         Ok(p) => p,
@@ -167,7 +167,7 @@ fn set_packaged_aumid() {
 
 /// 在 main() 最开始初始化日志，确保 .build() 之前的崩溃也能被记录。
 ///
-/// Release 模式：日志写入文件 `%LOCALAPPDATA%/NexBox/nexbox.log`
+/// Release 模式：日志写入文件 `%LOCALAPPDATA%/Luanzhi/luanzhi.log`
 /// Debug 模式：日志同时输出到控制台和文件
 fn init_early_logging() {
     // Debug 模式：由 tauri_plugin_log 处理日志（控制台输出）
@@ -178,9 +178,9 @@ fn init_early_logging() {
 
     let log_dir = dirs::data_local_dir()
         .unwrap_or_else(|| std::path::PathBuf::from("."))
-        .join("NexBox");
+        .join("Luanzhi");
     let _ = std::fs::create_dir_all(&log_dir);
-    let log_path = log_dir.join("nexbox.log");
+    let log_path = log_dir.join("luanzhi.log");
 
     // 限制日志文件大小，避免无限增长（超过 5MB 时截断）
     if let Ok(metadata) = std::fs::metadata(&log_path) {

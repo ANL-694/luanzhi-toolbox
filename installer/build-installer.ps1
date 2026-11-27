@@ -15,7 +15,7 @@ npm run tauri:build
 if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
 
 # Rename output
-$builtExe = "$InstallerProject\src-tauri\target\release\nexbox-installer.exe"
+$builtExe = "$InstallerProject\src-tauri\target\release\luanzhi-installer.exe"
 $outputName = "LuanzhiToolbox_${version}_Windows_x86_64.exe"
 $outputPath = "$InstallerProject\$outputName"
 

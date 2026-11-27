@@ -78,7 +78,7 @@ type PendingAction = { entry: FeatureFlagEntry; kind: ActionKind };
 
 const QUERY_LIMIT = 5000;
 const PAGE_SIZE = 100;
-const TIP_LS_KEY = "nexbox_hidden_features_tip_ack";
+const TIP_LS_KEY = "luanzhi_hidden_features_tip_ack";
 
 const PRIORITY_NAMES: Record<number, string> = {
   0: "ImageDefault",

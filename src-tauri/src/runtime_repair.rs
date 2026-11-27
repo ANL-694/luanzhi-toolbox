@@ -346,7 +346,7 @@ fn runtime_packages(runtime_id: &str, missing_components: &[String]) -> Result<V
 fn runtime_cache_dir() -> Result<PathBuf, String> {
     let path = dirs::data_local_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("NexBox")
+        .join("Luanzhi")
         .join("RuntimeRepair");
     fs::create_dir_all(&path).map_err(|error| format!("无法创建运行库缓存目录: {}", error))?;
     Ok(path)
@@ -450,7 +450,7 @@ pub async fn repair_runtime(runtime_id: String, window: Window) -> Result<String
     let packages = runtime_packages(&runtime_id, &status.missing_components)?;
     let cache_dir = runtime_cache_dir()?;
     let client = Client::builder()
-        .user_agent("NexBox Runtime Repair")
+        .user_agent("Luanzhi Runtime Repair")
         .build()
         .map_err(|error| format!("无法创建下载客户端: {}", error))?;
     let package_count = packages.len() as u8;

@@ -202,7 +202,7 @@ pub async fn get_peripheral_driver_icon(app: tauri::AppHandle, url: String) -> R
         let client = reqwest::Client::builder()
             .connect_timeout(Duration::from_secs(8))
             .timeout(Duration::from_secs(20))
-            .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 NexBox")
+            .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Luanzhi")
             .build()
             .map_err(|e| format!("client error: {e}"))?;
 

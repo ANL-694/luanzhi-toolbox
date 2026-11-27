@@ -102,7 +102,7 @@ const DELTA_PROFILE_NAMES: [&str; 6] = [
 
 fn fetch_delta_passwords_from_primary_api() -> Option<Vec<DeltaPasswordItem>> {
     let url = "https://i.elaina.vin/api/%E4%B8%89%E8%A7%92%E6%B4%B2/%E5%AF%86%E7%A0%81/";
-
+    
     let response = reqwest::blocking::Client::new()
         .get(url)
         .timeout(Duration::from_secs(10))
@@ -110,7 +110,7 @@ fn fetch_delta_passwords_from_primary_api() -> Option<Vec<DeltaPasswordItem>> {
         .ok()?
         .json::<DeltaPasswordResponse>()
         .ok()?;
-
+    
     if response.status == "success" {
         Some(response.data)
     } else {
@@ -196,19 +196,19 @@ pub async fn get_delta_passwords() -> Result<Vec<DeltaPasswordItem>, String> {
             }
         }
     }
-
+    
     let passwords = tokio::task::spawn_blocking(|| {
         fetch_delta_passwords_from_api()
     })
     .await
     .map_err(|e| format!("获取密码失败: {}", e))?
     .ok_or_else(|| "无法获取三角洲密码数据".to_string())?;
-
+    
     {
         let mut cache = DELTA_PASSWORD_CACHE.lock().unwrap();
         *cache = Some((passwords.clone(), std::time::Instant::now()));
     }
-
+    
     Ok(passwords)
 }
 
@@ -359,19 +359,19 @@ fn get_npi_path() -> Result<PathBuf, String> {
     let exe_dir = std::env::current_exe()
         .map_err(|e| format!("获取程序路径失败: {}", e))?;
     let parent_dir = exe_dir.parent().ok_or("无法获取父目录")?;
-
+    
     let candidates = [
         parent_dir.join("nvidiaProfileInspector.exe"),
         parent_dir.join("_up_").join("nvidiaProfileInspector.exe"),
         parent_dir.join("resources").join("nvidiaProfileInspector.exe"),
     ];
-
+    
     for path in &candidates {
         if path.exists() {
             return Ok(path.clone());
         }
     }
-
+    
     Err("未找到NVIDIA Profile Inspector，请确保已安装或将其放在程序目录下".to_string())
 }
 
@@ -501,24 +501,24 @@ pub async fn apply_dlss_model_preset(preset: String, quality: String, texture_qu
     let temp_path = temp_dir.join("delta_force_dlss.nip");
     fs::write(&temp_path, &config_content)
         .map_err(|e| format!("写入配置文件失败: {}", e))?;
-
+    
     let npi_str = npi_path.to_str().ok_or("路径编码错误")?;
     let temp_str = temp_path.to_str().ok_or("临时路径编码错误")?;
-
+    
     let ps_command = format!(
         "Start-Process -FilePath '{}' -ArgumentList '-silentImport','\"{}\"' -Verb RunAs -Wait",
         npi_str.replace('\'', "''"),
         temp_str.replace('\'', "''")
     );
-
+    
     let output = Command::new("powershell")
         .args(["-WindowStyle", "Hidden", "-NoProfile", "-Command", &ps_command])
         .creation_flags(CREATE_NO_WINDOW)
         .output()
         .map_err(|e| format!("执行失败: {}", e))?;
-
+    
     let _ = fs::remove_file(&temp_path);
-
+    
     if output.status.success() {
         // 保存当前应用的预设状态，供前端查询
         let status = DLSSPresetStatus {
@@ -927,7 +927,7 @@ pub async fn cache_delta_image(app: tauri::AppHandle, url: String) -> Result<Str
         let client = reqwest::Client::builder()
             .connect_timeout(Duration::from_secs(8))
             .timeout(Duration::from_secs(20))
-            .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 NexBox")
+            .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Luanzhi")
             .build()
             .map_err(|e| format!("client error: {e}"))?;
 
@@ -945,3 +945,4 @@ pub async fn cache_delta_image(app: tauri::AppHandle, url: String) -> Result<Str
 
     Ok(file.to_string_lossy().to_string())
 }
+

@@ -33,7 +33,7 @@ fn run_netsh_result(args: &[&str]) -> Result<String, String> {
     } else {
         let lower = text.to_lowercase();
         if lower.contains("access denied") || lower.contains("denied") || lower.contains("拒绝访问") || lower.contains("权限不足") {
-            Err("需要管理员权限，请以管理员身份运行 NexBox".to_string())
+            Err("需要管理员权限，请以管理员身份运行 Luanzhi".to_string())
         } else {
             Err(format!("命令执行失败: {}", text.trim()))
         }
@@ -365,7 +365,7 @@ Write-Output 'OK'
         let err_msg = if !stderr.trim().is_empty() { stderr.trim().to_string() } else { stdout.trim().to_string() };
         let lower = err_msg.to_lowercase();
         if lower.contains("access denied") || lower.contains("denied") || lower.contains("拒绝访问") || lower.contains("权限不足") {
-            Err("需要管理员权限，请以管理员身份运行 NexBox".to_string())
+            Err("需要管理员权限，请以管理员身份运行 Luanzhi".to_string())
         } else {
             Err(format!("DNS 设置失败: {}", err_msg))
         }
@@ -401,7 +401,7 @@ pub async fn clear_dns_cache() -> Result<PerfTweakResult, String> {
         let err_msg = if !stderr.trim().is_empty() { stderr.trim().to_string() } else { stdout.trim().to_string() };
         let lower = err_msg.to_lowercase();
         if lower.contains("access denied") || lower.contains("denied") || lower.contains("拒绝访问") || lower.contains("权限不足") {
-            Err("需要管理员权限，请以管理员身份运行 NexBox".to_string())
+            Err("需要管理员权限，请以管理员身份运行 Luanzhi".to_string())
         } else {
             Err(format!("清理 DNS 缓存失败: {}", err_msg))
         }
@@ -436,7 +436,7 @@ pub async fn reset_network() -> Result<PerfTweakResult, String> {
 
     let lower = combined.to_lowercase();
     if lower.contains("access denied") || lower.contains("denied") || lower.contains("拒绝访问") || lower.contains("权限不足") {
-        return Err("需要管理员权限，请以管理员身份运行 NexBox".to_string());
+        return Err("需要管理员权限，请以管理员身份运行 Luanzhi".to_string());
     }
 
     Ok(PerfTweakResult {
@@ -481,7 +481,7 @@ pub async fn fix_dhcp() -> Result<PerfTweakResult, String> {
             if let Err(e) = r {
                 let lower = e.to_lowercase();
                 if lower.contains("拒绝访问") || lower.contains("denied") || lower.contains("权限不足") || lower.contains("access denied") {
-                    return Err("需要管理员权限，请以管理员身份运行 NexBox".to_string());
+                    return Err("需要管理员权限，请以管理员身份运行 Luanzhi".to_string());
                 }
             }
         }
@@ -506,7 +506,7 @@ pub async fn fix_dhcp() -> Result<PerfTweakResult, String> {
         };
         let lower = err_msg.to_lowercase();
         if lower.contains("access denied") || lower.contains("denied") || lower.contains("拒绝访问") || lower.contains("权限不足") {
-            return Err("需要管理员权限，请以管理员身份运行 NexBox".to_string());
+            return Err("需要管理员权限，请以管理员身份运行 Luanzhi".to_string());
         }
         return Err(format!("ipconfig /flushdns: {}", err_msg));
     }

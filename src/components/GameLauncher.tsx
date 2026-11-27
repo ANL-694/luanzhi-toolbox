@@ -254,14 +254,14 @@ interface GameShortcut {
 
 // 独立存储文件，与全局 settings.json 隔离，避免被其它 store 实例的全量覆盖写盘清空
 const launcherStore = new LazyStore("quick-launch.json");
-const STORE_KEY_GAMES = "nexbox_game_launcher_games";
-const STORE_KEY_ICONS = "nexbox_game_launcher_icons";
-const STORE_KEY_SIZE = "nexbox_game_launcher_size";
-const LS_KEY_GAMES = "nexbox_game_launcher_games";
-const LS_KEY_ICONS = "nexbox_game_icons";
-const LS_KEY_SIZE = "nexbox_game_launcher_size";
-const LS_KEY_GAME_NAME_DRAFT = "nexbox_game_launcher_draft_name";
-const LS_KEY_GAME_PATH_DRAFT = "nexbox_game_launcher_draft_path";
+const STORE_KEY_GAMES = "luanzhi_game_launcher_games";
+const STORE_KEY_ICONS = "luanzhi_game_launcher_icons";
+const STORE_KEY_SIZE = "luanzhi_game_launcher_size";
+const LS_KEY_GAMES = "luanzhi_game_launcher_games";
+const LS_KEY_ICONS = "luanzhi_game_icons";
+const LS_KEY_SIZE = "luanzhi_game_launcher_size";
+const LS_KEY_GAME_NAME_DRAFT = "luanzhi_game_launcher_draft_name";
+const LS_KEY_GAME_PATH_DRAFT = "luanzhi_game_launcher_draft_path";
 
 const MIN_WIDTH = 180;
 const MAX_WIDTH = 600;

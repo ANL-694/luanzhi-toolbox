@@ -1,6 +1,6 @@
 //! auto_proxy 适配层 —— 上游 `ProxyMode::Auto` 直连/代理热切换的类型壳。
 //!
-//! NexBox 复刻链路恒以 `auto_proxy: None` 调用协调器（无代理自动切换），
+//! Luanzhi 复刻链路恒以 `auto_proxy: None` 调用协调器（无代理自动切换），
 //! 因此这里只需提供**可编译的最小类型面**：协调器源码中
 //! `auto_proxy.map(AutoSwitchState::new)` 与 `TickObs { .. }` 的构造点
 //! 在 `None` 分支下永不执行，但类型必须存在且签名逐字对齐。
@@ -13,7 +13,7 @@ use crate::downloader::RequestSpec;
 use crate::events::EventSink;
 
 /// `ProxyMode::Auto` 热切换上下文（上游携带候选代理与 host 决策缓存；
-/// NexBox 无此能力，保持不透明壳）。
+/// Luanzhi 无此能力，保持不透明壳）。
 pub struct AutoProxyCtx {
     _priv: (),
 }
@@ -38,7 +38,7 @@ impl AutoSwitchState {
         Self { _priv: () }
     }
 
-    /// 每个 ramp tick 的采样/切换钩子。NexBox 恒直连，no-op。
+    /// 每个 ramp tick 的采样/切换钩子。Luanzhi 恒直连，no-op。
     #[allow(clippy::too_many_arguments)]
     pub async fn on_ramp_tick(
         &mut self,

@@ -6,7 +6,7 @@ fn main() {
         for line in content.lines() {
             if let Some(ver) = line.strip_prefix("version = \"") {
                 if let Some(end) = ver.find('\"') {
-                    println!("cargo:rustc-env=NEXBOX_APP_VERSION={}", &ver[..end]);
+                    println!("cargo:rustc-env=LUANZHI_APP_VERSION={}", &ver[..end]);
                     break;
                 }
             }

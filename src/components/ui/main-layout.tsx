@@ -20,11 +20,11 @@ export function useNavPosition() {
 
   useEffect(() => {
     (async () => {
-      let nv = await store.get<string>("nexbox_nav_position");
+      let nv = await store.get<string>("luanzhi_nav_position");
       if (nv === "top" || nv === "left") {
         setNavPosition(nv);
       } else {
-        setNavPosition(localStorage.getItem("nexbox_nav_position") === "top" ? "top" : "left");
+        setNavPosition(localStorage.getItem("luanzhi_nav_position") === "top" ? "top" : "left");
       }
     })();
   }, []);
@@ -312,7 +312,7 @@ export function MainLayout({ children }: MainLayoutProps) {
       {showMrBg && <MRBackground colors={mrColors} />}
       <TitleBar />
       <Sidebar />
-      <Box
+      <Box 
         id="app-main-scroll"
         tabIndex={-1}
         outline="none"
@@ -322,8 +322,8 @@ export function MainLayout({ children }: MainLayoutProps) {
         pt={isNavTop ? "120px" : "56px"}
         pb={8}
         transition="margin 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s cubic-bezier(0.4, 0, 0.2, 1)"
-        px={8}
-        pr="40px"
+        px={8} 
+        pr="40px" 
         overflowY="auto"
         overflowX="hidden"
         h="calc(100vh)"

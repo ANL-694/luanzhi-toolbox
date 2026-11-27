@@ -65,7 +65,7 @@ fn collected_store() -> &'static Mutex<std::collections::HashMap<String, serde_j
 
 fn data_dir() -> PathBuf {
     let base = dirs::data_dir().unwrap_or_else(|| PathBuf::from("."));
-    let dir = base.join("NexBox").join("df_stats");
+    let dir = base.join("Luanzhi").join("df_stats");
     std::fs::create_dir_all(&dir).ok();
     dir
 }

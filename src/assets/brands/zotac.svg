@@ -4,10 +4,10 @@
 <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
 	 width="178.3px" height="35.3px" viewBox="0 0 178.3 35.3" enable-background="new 0 0 178.3 35.3" xml:space="preserve">
 <g>
-	<polyline fill-rule="evenodd" clip-rule="evenodd" fill="#6D6E70" points="103.5,3.4 74.8,3.4 70.5,10.7 82.3,10.7 82.3,31.1
+	<polyline fill-rule="evenodd" clip-rule="evenodd" fill="#6D6E70" points="103.5,3.4 74.8,3.4 70.5,10.7 82.3,10.7 82.3,31.1 
 		90.6,31.1 90.6,10.7 99.2,10.7 103.5,3.4 	"/>
 	<polyline fill="#6D6E70" points="116.1,2 99.3,31.1 107.6,31.1 116.1,16.4 120.7,24.2 114,24.2 110.1,31.1 133,31.1 116.1,2 	"/>
-	<polyline fill-rule="evenodd" clip-rule="evenodd" fill="#6D6E70" points="8,3.4 30.7,3.4 17.2,24.4 32.1,24.4 28.3,31.1 3.6,31.1
+	<polyline fill-rule="evenodd" clip-rule="evenodd" fill="#6D6E70" points="8,3.4 30.7,3.4 17.2,24.4 32.1,24.4 28.3,31.1 3.6,31.1 
 		17.3,10.1 4.1,10.1 8,3.4 	"/>
 	<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFD300" d="M51.5,24.9c-3.7,0-6.6-3.4-6.6-7.5s2.9-7.4,6.6-7.4
 		c3.7,0,6.7,3.3,6.7,7.4S55.2,24.9,51.5,24.9 M51.5,2.9c-8.3,0-14.9,6.4-14.9,14.4c0,8.1,6.7,14.5,14.9,14.5

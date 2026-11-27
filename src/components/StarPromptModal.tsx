@@ -15,7 +15,7 @@ import { store } from "@/lib/store";
 import { useThemeColor } from "@/contexts/theme-color-context";
 
 const REPO_URL = "https://github.com/ANL-694/luanzhi-toolbox";
-const STORE_KEY = "nexbox_star_prompt";
+const STORE_KEY = "luanzhi_star_prompt";
 /** 「算惹吧...」的冷却期：7 天后再问一次 */
 const LATER_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 

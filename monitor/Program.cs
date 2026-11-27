@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 using LibreHardwareMonitor.Hardware;
 using System.Runtime.ExceptionServices;
 
-namespace NexBoxMonitor;
+namespace LuanzhiMonitor;
 
 class Program
 {
@@ -23,7 +23,7 @@ class Program
         {
             if (e.Exception is AccessViolationException || e.Exception is NullReferenceException)
             {
-                Console.Error.WriteLine($"[NexBoxMonitor] 首次触发异常: {e.Exception.GetType().Name}: {e.Exception.Message}");
+                Console.Error.WriteLine($"[LuanzhiMonitor] 首次触发异常: {e.Exception.GetType().Name}: {e.Exception.Message}");
             }
         };
 
@@ -50,17 +50,17 @@ class Program
                 {
                     _computer.Open();
                     SafeAccept(_computer);
-                    Console.Error.WriteLine("[NexBoxMonitor] Computer.Open() 完成");
+                    Console.Error.WriteLine("[LuanzhiMonitor] Computer.Open() 完成");
                 }
                 catch (Exception ex)
                 {
-                    Console.Error.WriteLine($"[NexBoxMonitor] 硬件初始化异常: {ex.GetType().Name}: {ex.Message}");
+                    Console.Error.WriteLine($"[LuanzhiMonitor] 硬件初始化异常: {ex.GetType().Name}: {ex.Message}");
                 }
             });
 
             if (!openTask.Wait(TimeSpan.FromSeconds(15)))
             {
-                Console.Error.WriteLine("[NexBoxMonitor] Computer.Open() 超时(15s)，PawnIO 可能在当前硬件上不兼容");
+                Console.Error.WriteLine("[LuanzhiMonitor] Computer.Open() 超时(15s)，PawnIO 可能在当前硬件上不兼容");
                 // 进程仍然存活，已初始化的硬件可正常读取
             }
 
@@ -120,7 +120,7 @@ class Program
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"[NexBoxMonitor] Accept 异常: {ex.GetType().Name}: {ex.Message}");
+            Console.Error.WriteLine($"[LuanzhiMonitor] Accept 异常: {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -198,7 +198,7 @@ class Program
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"[NexBoxMonitor] CollectSensors 异常: {ex.GetType().Name}: {ex.Message}");
+            Console.Error.WriteLine($"[LuanzhiMonitor] CollectSensors 异常: {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -212,7 +212,7 @@ class Program
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"[NexBoxMonitor] 硬件 \"{hw.Name}\" ({hw.HardwareType}) 更新失败: {ex.GetType().Name}: {ex.Message}");
+                Console.Error.WriteLine($"[LuanzhiMonitor] 硬件 \"{hw.Name}\" ({hw.HardwareType}) 更新失败: {ex.GetType().Name}: {ex.Message}");
             }
 
             if (hw.SubHardware.Length > 0)
@@ -223,7 +223,7 @@ class Program
                 }
                 catch (Exception ex)
                 {
-                    Console.Error.WriteLine($"[NexBoxMonitor] 子硬件 \"{hw.Name}\" 更新失败: {ex.GetType().Name}: {ex.Message}");
+                    Console.Error.WriteLine($"[LuanzhiMonitor] 子硬件 \"{hw.Name}\" 更新失败: {ex.GetType().Name}: {ex.Message}");
                 }
             }
         }

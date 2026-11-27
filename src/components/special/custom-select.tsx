@@ -20,10 +20,10 @@ interface CustomSelectProps {
   direction?: "up" | "down";
 }
 
-export function CustomSelect({
-  value,
-  onChange,
-  options,
+export function CustomSelect({ 
+  value, 
+  onChange, 
+  options, 
   width = "140px",
   placeholder,
   direction = "down"
@@ -33,7 +33,7 @@ export function CustomSelect({
   const selectRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const scrollTopRef = useRef(0);
-
+  
   const textColor = useColorModeValue("gray.700", "#ffffff");
   const iconColor = useColorModeValue("gray.500", "#999999");
   const dropdownBg = useColorModeValue("white", "#111111");
@@ -49,7 +49,7 @@ export function CustomSelect({
       const target = event.target as Node;
       const isClickInsideSelect = selectRef.current?.contains(target);
       const isClickInsideDropdown = dropdownRef.current?.contains(target);
-
+      
       if (!isClickInsideSelect && !isClickInsideDropdown) {
         setIsOpen(false);
       }

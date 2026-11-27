@@ -817,7 +817,7 @@ fn apply_core_isolation_sync(
         if !exclude_process.is_empty() && name.eq_ignore_ascii_case(exclude_process) {
             continue;
         }
-        // 跳过 NexBox 自身，避免锁死 UI
+        // 跳过 Luanzhi 自身，避免锁死 UI
         if proc_.pid().as_u32() == std::process::id() as u32 {
             continue;
         }

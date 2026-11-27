@@ -75,7 +75,7 @@ function stripExeSuffix(name: string): string {
 }
 
 /** 桌面灵动岛开关的持久化键（store 为权威，localStorage 仅做首帧镜像避免开关自己弹一下） */
-const ISLAND_EXTERNAL_KEY = "nexbox_island_external_window";
+const ISLAND_EXTERNAL_KEY = "luanzhi_island_external_window";
 
 /** 节约内存（实验性）开关的持久化键（同上：store 为权威，localStorage 做首帧镜像） */
 const MEMORY_SAVING_KEY = "memory-saving-mode";

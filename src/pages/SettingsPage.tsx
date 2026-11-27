@@ -242,9 +242,9 @@ function GeneralSettings() {
   const [homeUsername, setHomeUsername] = useState("");
   const [splashLogo, setSplashLogo] = useState<string | null>(null);
   const [closeBehavior, setCloseBehavior] = useState<string>(() => {
-    return localStorage.getItem("nexbox_close_behavior") || "ask";
+    return localStorage.getItem("luanzhi_close_behavior") || "ask";
   });
-  const [sidebarShowLabel, setSidebarShowLabel] = useState(() => localStorage.getItem("nexbox_sidebar_show_label") !== "false");
+  const [sidebarShowLabel, setSidebarShowLabel] = useState(() => localStorage.getItem("luanzhi_sidebar_show_label") !== "false");
   const [navVisibility, setNavVisibility] = useState<Record<string, boolean>>({});
   const [navPosition, setNavPosition] = useState<"left" | "top">("left");
   const [startupPage, setStartupPage] = useState<string>(() => {
@@ -254,7 +254,7 @@ function GeneralSettings() {
       return "/";
     }
   });
-  const NAV_ORDER_KEY = "nexbox_nav_order";
+  const NAV_ORDER_KEY = "luanzhi_nav_order";
   const defaultNavOrder = ["/hardware", "/tools", "/hongguo-player", "/system-optimizer", "/delta-force", "/steam", "/epic-free", "/custom"];
   const [navOrder, setNavOrder] = useState<string[]>(defaultNavOrder);
   const navSensors = useSensors(
@@ -325,153 +325,153 @@ function GeneralSettings() {
 
     (async () => {
       // 今日人气
-      let v = await store.get<boolean>("nexbox_today_popularity_enabled");
+      let v = await store.get<boolean>("luanzhi_today_popularity_enabled");
       if (v !== null && v !== undefined) {
         setTodayPopularityEnabled(v);
       } else {
-        const ls = localStorage.getItem("nexbox_today_popularity_enabled");
+        const ls = localStorage.getItem("luanzhi_today_popularity_enabled");
         if (ls !== null) setTodayPopularityEnabled(ls === "true");
       }
 
       // 公告
-      v = await store.get<boolean>("nexbox_announcement_enabled");
+      v = await store.get<boolean>("luanzhi_announcement_enabled");
       if (v !== null && v !== undefined) {
         setAnnouncementEnabled(v);
       } else {
-        const ls = localStorage.getItem("nexbox_announcement_enabled");
+        const ls = localStorage.getItem("luanzhi_announcement_enabled");
         if (ls !== null) setAnnouncementEnabled(ls === "true");
       }
 
       // 随机引用
-      v = await store.get<boolean>("nexbox_random_quote_enabled");
+      v = await store.get<boolean>("luanzhi_random_quote_enabled");
       if (v !== null && v !== undefined) {
         setRandomQuoteEnabled(v);
       } else {
-        const ls = localStorage.getItem("nexbox_random_quote_enabled");
+        const ls = localStorage.getItem("luanzhi_random_quote_enabled");
         if (ls !== null) setRandomQuoteEnabled(ls === "true");
       }
 
       // 搜索栏
-      v = await store.get<boolean>("nexbox_search_bar_enabled");
+      v = await store.get<boolean>("luanzhi_search_bar_enabled");
       if (v !== null && v !== undefined) {
         setSearchBarEnabled(v);
       } else {
-        const ls = localStorage.getItem("nexbox_search_bar_enabled");
+        const ls = localStorage.getItem("luanzhi_search_bar_enabled");
         if (ls !== null) setSearchBarEnabled(ls === "true");
       }
 
       // 游戏启动器
-      v = await store.get<boolean>("nexbox_game_launcher_enabled");
+      v = await store.get<boolean>("luanzhi_game_launcher_enabled");
       if (v !== null && v !== undefined) {
         setGameLauncherEnabled(v);
       } else {
-        const ls = localStorage.getItem("nexbox_game_launcher_enabled");
+        const ls = localStorage.getItem("luanzhi_game_launcher_enabled");
         if (ls !== null) setGameLauncherEnabled(ls === "true");
       }
 
       // 硬件模型
-      v = await store.get<boolean>("nexbox_home_hardware_model_enabled");
+      v = await store.get<boolean>("luanzhi_home_hardware_model_enabled");
       if (v !== null && v !== undefined) {
         setHomeHardwareModelEnabled(v);
       } else {
-        const ls = localStorage.getItem("nexbox_home_hardware_model_enabled");
+        const ls = localStorage.getItem("luanzhi_home_hardware_model_enabled");
         if (ls !== null) setHomeHardwareModelEnabled(ls === "true");
       }
 
       // 游戏时禁用 Win 键卡片显示（store 持久化，默认显示）
-      v = await store.get<boolean>("nexbox_game_win_key_card_enabled");
+      v = await store.get<boolean>("luanzhi_game_win_key_card_enabled");
       if (v !== null && v !== undefined) {
         setGameWinKeyCardEnabled(v);
       } else {
-        const ls = localStorage.getItem("nexbox_game_win_key_card_enabled");
+        const ls = localStorage.getItem("luanzhi_game_win_key_card_enabled");
         if (ls !== null) setGameWinKeyCardEnabled(ls === "true");
       }
 
       // 游戏模式（顶栏切换条）显示开关（store 持久化，默认显示）
-      v = await store.get<boolean>("nexbox_game_mode_enabled");
+      v = await store.get<boolean>("luanzhi_game_mode_enabled");
       if (v !== null && v !== undefined) {
         setGameModeEnabled(v);
       } else {
-        const ls = localStorage.getItem("nexbox_game_mode_enabled");
+        const ls = localStorage.getItem("luanzhi_game_mode_enabled");
         if (ls !== null) setGameModeEnabled(ls === "true");
       }
 
       // 反馈
-      v = await store.get<boolean>("nexbox_feedback_enabled");
+      v = await store.get<boolean>("luanzhi_feedback_enabled");
       if (v !== null && v !== undefined) {
         setFeedbackEnabled(v);
       } else {
-        const ls = localStorage.getItem("nexbox_feedback_enabled");
+        const ls = localStorage.getItem("luanzhi_feedback_enabled");
         if (ls !== null) setFeedbackEnabled(ls === "true");
       }
 
       // 使用文档卡片
-      v = await store.get<boolean>("nexbox_docs_card_enabled");
+      v = await store.get<boolean>("luanzhi_docs_card_enabled");
       if (v !== null && v !== undefined) {
         setDocsCardEnabled(v);
       } else {
-        const ls = localStorage.getItem("nexbox_docs_card_enabled");
+        const ls = localStorage.getItem("luanzhi_docs_card_enabled");
         if (ls !== null) setDocsCardEnabled(ls === "true");
       }
 
       // 主页随机图片卡片显示（store 持久化，默认开启）
-      v = await store.get<boolean>("nexbox_random_image_enabled");
+      v = await store.get<boolean>("luanzhi_random_image_enabled");
       if (v !== null && v !== undefined) {
         setRandomImageEnabled(v);
       } else {
-        const ls = localStorage.getItem("nexbox_random_image_enabled");
+        const ls = localStorage.getItem("luanzhi_random_image_enabled");
         if (ls !== null) setRandomImageEnabled(ls === "true");
       }
 
       // 标题用户名（空 = 使用系统用户名）
-      let uname = await store.get<string>("nexbox_home_username");
+      let uname = await store.get<string>("luanzhi_home_username");
       if (uname !== null && uname !== undefined) {
         setHomeUsername(uname);
       } else {
-        const ls = localStorage.getItem("nexbox_home_username");
+        const ls = localStorage.getItem("luanzhi_home_username");
         if (ls !== null) setHomeUsername(ls);
       }
 
       // 侧边栏标签
-      v = await store.get<boolean>("nexbox_sidebar_show_label");
+      v = await store.get<boolean>("luanzhi_sidebar_show_label");
       if (v !== null && v !== undefined) {
         setSidebarShowLabel(v);
       } else {
-        const ls = localStorage.getItem("nexbox_sidebar_show_label");
+        const ls = localStorage.getItem("luanzhi_sidebar_show_label");
         if (ls !== null) setSidebarShowLabel(ls === "true");
       }
 
       // 导航位置
-      let nv = await store.get<string>("nexbox_nav_position");
+      let nv = await store.get<string>("luanzhi_nav_position");
       if (nv === "top" || nv === "left") {
         setNavPosition(nv);
       } else {
-        const ls = localStorage.getItem("nexbox_nav_position");
+        const ls = localStorage.getItem("luanzhi_nav_position");
         if (ls === "top") setNavPosition("top");
       }
 
       // 关闭行为
-      let cb = await store.get<string>("nexbox_close_behavior");
+      let cb = await store.get<string>("luanzhi_close_behavior");
       if (cb) {
         setCloseBehavior(cb);
       } else {
-        const ls = localStorage.getItem("nexbox_close_behavior");
+        const ls = localStorage.getItem("luanzhi_close_behavior");
         if (ls) setCloseBehavior(ls);
       }
 
       // 启动 Logo
-      let logo = await store.get<string>("nexbox_splash_logo");
+      let logo = await store.get<string>("luanzhi_splash_logo");
       if (logo) {
         setSplashLogo(logo);
       } else {
-        const ls = localStorage.getItem("nexbox_splash_logo");
+        const ls = localStorage.getItem("luanzhi_splash_logo");
         if (ls) setSplashLogo(ls);
       }
 
       // 导航可见性
       const visibilityMap: Record<string, boolean> = {};
       for (const p of defaultNavOrder) {
-        const key = `nexbox_nav_visible_${p.replace(/\//g, "").replace(/-/g, "_")}`;
+        const key = `luanzhi_nav_visible_${p.replace(/\//g, "").replace(/-/g, "_")}`;
         let vis = await store.get<boolean>(key);
         if (vis === null || vis === undefined) {
           if (p === "/custom") {
@@ -485,7 +485,7 @@ function GeneralSettings() {
       setNavVisibility(visibilityMap);
 
       // 导航栏排序
-      let orderStr = await store.get<string>("nexbox_nav_order");
+      let orderStr = await store.get<string>("luanzhi_nav_order");
       if (orderStr) {
         try {
           const parsed = (JSON.parse(orderStr) as string[]).filter((path) => defaultNavOrder.includes(path));
@@ -495,7 +495,7 @@ function GeneralSettings() {
           }
           if (changed) {
             parsed.sort((a, b) => defaultNavOrder.indexOf(a) - defaultNavOrder.indexOf(b));
-            await store.set("nexbox_nav_order", JSON.stringify(parsed));
+            await store.set("luanzhi_nav_order", JSON.stringify(parsed));
             await store.save();
           }
           setNavOrder(parsed);
@@ -519,7 +519,7 @@ function GeneralSettings() {
       }
     })();
 
-    invoke<boolean>("check_nexbox_auto_start")
+    invoke<boolean>("check_luanzhi_auto_start")
       .then((enabled) => setAutoStart(enabled))
       .catch(() => {})
       .finally(() => setAutoStartLoading(false));
@@ -537,7 +537,7 @@ function GeneralSettings() {
 
     // 读取"开机最小化启动"设置
     store
-      .get<boolean>("nexbox_minimized_start")
+      .get<boolean>("luanzhi_minimized_start")
       .then((v) => {
         if (typeof v === "boolean") setMinimizedStart(v);
       })
@@ -568,46 +568,46 @@ function GeneralSettings() {
   const handleTodayPopularityToggle = () => {
     const newValue = !todayPopularityEnabled;
     setTodayPopularityEnabled(newValue);
-    store.set("nexbox_today_popularity_enabled", newValue).then(() => store.save());
+    store.set("luanzhi_today_popularity_enabled", newValue).then(() => store.save());
     window.dispatchEvent(new CustomEvent("today-popularity-setting-changed", { detail: newValue }));
   };
 
   const handleAnnouncementToggle = () => {
     const newValue = !announcementEnabled;
     setAnnouncementEnabled(newValue);
-    store.set("nexbox_announcement_enabled", newValue).then(() => store.save());
-    localStorage.setItem("nexbox_announcement_enabled", String(newValue));
+    store.set("luanzhi_announcement_enabled", newValue).then(() => store.save());
+    localStorage.setItem("luanzhi_announcement_enabled", String(newValue));
     window.dispatchEvent(new CustomEvent("announcement-setting-changed", { detail: newValue }));
   };
 
   const handleRandomQuoteToggle = () => {
     const newValue = !randomQuoteEnabled;
     setRandomQuoteEnabled(newValue);
-    store.set("nexbox_random_quote_enabled", newValue).then(() => store.save());
-    localStorage.setItem("nexbox_random_quote_enabled", String(newValue));
+    store.set("luanzhi_random_quote_enabled", newValue).then(() => store.save());
+    localStorage.setItem("luanzhi_random_quote_enabled", String(newValue));
     window.dispatchEvent(new CustomEvent("random-quote-setting-changed", { detail: newValue }));
   };
 
   const handleGameLauncherToggle = () => {
     const newValue = !gameLauncherEnabled;
     setGameLauncherEnabled(newValue);
-    store.set("nexbox_game_launcher_enabled", newValue).then(() => store.save());
+    store.set("luanzhi_game_launcher_enabled", newValue).then(() => store.save());
     window.dispatchEvent(new CustomEvent("game-launcher-setting-changed", { detail: newValue }));
   };
 
   const handleHomeHardwareModelToggle = () => {
     const newValue = !homeHardwareModelEnabled;
     setHomeHardwareModelEnabled(newValue);
-    store.set("nexbox_home_hardware_model_enabled", newValue).then(() => store.save());
-    localStorage.setItem("nexbox_home_hardware_model_enabled", String(newValue));
+    store.set("luanzhi_home_hardware_model_enabled", newValue).then(() => store.save());
+    localStorage.setItem("luanzhi_home_hardware_model_enabled", String(newValue));
     window.dispatchEvent(new CustomEvent("home-hardware-model-setting-changed", { detail: newValue }));
   };
 
   const handleGameWinKeyCardToggle = async () => {
     const newValue = !gameWinKeyCardEnabled;
     setGameWinKeyCardEnabled(newValue);
-    store.set("nexbox_game_win_key_card_enabled", newValue).then(() => store.save());
-    localStorage.setItem("nexbox_game_win_key_card_enabled", String(newValue));
+    store.set("luanzhi_game_win_key_card_enabled", newValue).then(() => store.save());
+    localStorage.setItem("luanzhi_game_win_key_card_enabled", String(newValue));
     window.dispatchEvent(new CustomEvent("game-win-key-card-setting-changed", { detail: newValue }));
     // 卡片隐藏时功能同步关闭，保持显示与功能一致
     if (!newValue) {
@@ -622,8 +622,8 @@ function GeneralSettings() {
   const handleGameModeToggle = () => {
     const newValue = !gameModeEnabled;
     setGameModeEnabled(newValue);
-    store.set("nexbox_game_mode_enabled", newValue).then(() => store.save());
-    localStorage.setItem("nexbox_game_mode_enabled", String(newValue));
+    store.set("luanzhi_game_mode_enabled", newValue).then(() => store.save());
+    localStorage.setItem("luanzhi_game_mode_enabled", String(newValue));
     window.dispatchEvent(new CustomEvent("game-mode-setting-changed", { detail: newValue }));
     // 关闭时停用当前生效的游戏模式压制（切回默认档并释放进程），与隐藏保持一致
     if (!newValue) {
@@ -636,32 +636,32 @@ function GeneralSettings() {
   const handleSearchBarToggle = () => {
     const newValue = !searchBarEnabled;
     setSearchBarEnabled(newValue);
-    store.set("nexbox_search_bar_enabled", newValue).then(() => store.save());
-    localStorage.setItem("nexbox_search_bar_enabled", String(newValue));
+    store.set("luanzhi_search_bar_enabled", newValue).then(() => store.save());
+    localStorage.setItem("luanzhi_search_bar_enabled", String(newValue));
     window.dispatchEvent(new CustomEvent("search-bar-setting-changed", { detail: newValue }));
   };
 
   const handleFeedbackToggle = () => {
     const newValue = !feedbackEnabled;
     setFeedbackEnabled(newValue);
-    store.set("nexbox_feedback_enabled", newValue).then(() => store.save());
-    localStorage.setItem("nexbox_feedback_enabled", String(newValue));
+    store.set("luanzhi_feedback_enabled", newValue).then(() => store.save());
+    localStorage.setItem("luanzhi_feedback_enabled", String(newValue));
     window.dispatchEvent(new CustomEvent("feedback-setting-changed", { detail: newValue }));
   };
 
   const handleDocsCardToggle = () => {
     const newValue = !docsCardEnabled;
     setDocsCardEnabled(newValue);
-    store.set("nexbox_docs_card_enabled", newValue).then(() => store.save());
-    localStorage.setItem("nexbox_docs_card_enabled", String(newValue));
+    store.set("luanzhi_docs_card_enabled", newValue).then(() => store.save());
+    localStorage.setItem("luanzhi_docs_card_enabled", String(newValue));
     window.dispatchEvent(new CustomEvent("docs-card-setting-changed", { detail: newValue }));
   };
 
   const handleRandomImageToggle = () => {
     const newValue = !randomImageEnabled;
     setRandomImageEnabled(newValue);
-    store.set("nexbox_random_image_enabled", newValue).then(() => store.save());
-    localStorage.setItem("nexbox_random_image_enabled", String(newValue));
+    store.set("luanzhi_random_image_enabled", newValue).then(() => store.save());
+    localStorage.setItem("luanzhi_random_image_enabled", String(newValue));
     window.dispatchEvent(new CustomEvent("random-image-setting-changed", { detail: newValue }));
   };
 
@@ -669,15 +669,15 @@ function GeneralSettings() {
   const handleHomeUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;
     setHomeUsername(newValue);
-    store.set("nexbox_home_username", newValue).then(() => store.save());
-    localStorage.setItem("nexbox_home_username", newValue);
+    store.set("luanzhi_home_username", newValue).then(() => store.save());
+    localStorage.setItem("luanzhi_home_username", newValue);
     window.dispatchEvent(new CustomEvent("home-username-setting-changed", { detail: newValue }));
   };
 
   const handleHomeUsernameReset = () => {
     setHomeUsername("");
-    store.delete("nexbox_home_username").then(() => store.save());
-    localStorage.removeItem("nexbox_home_username");
+    store.delete("luanzhi_home_username").then(() => store.save());
+    localStorage.removeItem("luanzhi_home_username");
     window.dispatchEvent(new CustomEvent("home-username-setting-changed", { detail: "" }));
   };
 
@@ -688,8 +688,8 @@ function GeneralSettings() {
       reader.onloadend = () => {
         const result = reader.result as string;
         setSplashLogo(result);
-        localStorage.setItem("nexbox_splash_logo", result);
-        store.set("nexbox_splash_logo", result).then(() => store.save());
+        localStorage.setItem("luanzhi_splash_logo", result);
+        store.set("luanzhi_splash_logo", result).then(() => store.save());
       };
       reader.readAsDataURL(file);
     }
@@ -698,27 +698,27 @@ function GeneralSettings() {
 
   const handleSplashLogoReset = () => {
     setSplashLogo(null);
-    localStorage.removeItem("nexbox_splash_logo");
-    store.delete("nexbox_splash_logo").then(() => store.save());
+    localStorage.removeItem("luanzhi_splash_logo");
+    store.delete("luanzhi_splash_logo").then(() => store.save());
   };
 
   const handleCloseBehaviorChange = (value: string) => {
     setCloseBehavior(value);
-    localStorage.setItem("nexbox_close_behavior", value);
-    store.set("nexbox_close_behavior", value).then(() => store.save());
+    localStorage.setItem("luanzhi_close_behavior", value);
+    store.set("luanzhi_close_behavior", value).then(() => store.save());
     window.dispatchEvent(new CustomEvent("close-behavior-changed"));
   };
 
   const handleSidebarShowLabelChange = (value: string) => {
     const newValue = value === "true";
     setSidebarShowLabel(newValue);
-    localStorage.setItem("nexbox_sidebar_show_label", String(newValue));
-    store.set("nexbox_sidebar_show_label", newValue).then(() => store.save());
+    localStorage.setItem("luanzhi_sidebar_show_label", String(newValue));
+    store.set("luanzhi_sidebar_show_label", newValue).then(() => store.save());
     window.dispatchEvent(new CustomEvent("sidebar-show-label-changed", { detail: newValue }));
   };
 
   const handleNavItemToggle = (path: string) => {
-    const key = `nexbox_nav_visible_${path.replace(/\//g, "").replace(/-/g, "_")}`;
+    const key = `luanzhi_nav_visible_${path.replace(/\//g, "").replace(/-/g, "_")}`;
     const newValue = !navVisibility[path];
     setNavVisibility(prev => ({ ...prev, [path]: newValue }));
     localStorage.setItem(key, String(newValue));
@@ -736,14 +736,14 @@ function GeneralSettings() {
     setNavOrder(newOrder);
     const str = JSON.stringify(newOrder);
     localStorage.setItem(NAV_ORDER_KEY, str);
-    store.set("nexbox_nav_order", str).then(() => store.save());
+    store.set("luanzhi_nav_order", str).then(() => store.save());
     window.dispatchEvent(new CustomEvent("nav-order-changed"));
   }, [navOrder]);
 
   const handleNavPositionChange = (value: string) => {    const newValue = value as "left" | "top";
     setNavPosition(newValue);
-    localStorage.setItem("nexbox_nav_position", newValue);
-    store.set("nexbox_nav_position", newValue).then(() => store.save());
+    localStorage.setItem("luanzhi_nav_position", newValue);
+    store.set("luanzhi_nav_position", newValue).then(() => store.save());
     window.dispatchEvent(new CustomEvent("nav-position-changed", { detail: newValue }));
   };
 
@@ -762,12 +762,12 @@ function GeneralSettings() {
     if (!newValue && minimizedStart) {
       setMinimizedStart(false);
       store
-        .set("nexbox_minimized_start", false)
+        .set("luanzhi_minimized_start", false)
         .then(() => store.save())
         .catch(() => {});
     }
 
-    invoke("set_nexbox_auto_start", { enable: newValue, minimizedStart: newValue ? minimizedStart : false })
+    invoke("set_luanzhi_auto_start", { enable: newValue, minimizedStart: newValue ? minimizedStart : false })
       .then(() => {
         setAutoStart(newValue);
         toast({
@@ -802,12 +802,12 @@ function GeneralSettings() {
     const newValue = !minimizedStart;
     setMinimizedStart(newValue);
     store
-      .set("nexbox_minimized_start", newValue)
+      .set("luanzhi_minimized_start", newValue)
       .then(() => store.save())
       .catch(() => {});
 
     if (autoStart) {
-      invoke("set_nexbox_auto_start", { enable: true, minimizedStart: newValue })
+      invoke("set_luanzhi_auto_start", { enable: true, minimizedStart: newValue })
         .catch((err) => {
           const errMsg = typeof err === "string"
             ? err
@@ -1409,17 +1409,17 @@ function ThemeColorSettings() {
     setPrimaryColor,
     resetToDefault,
   } = useThemeColor();
-
+  
   const labelColor = useColorModeValue("gray.700", "#ffffff");
   const subLabelColor = useColorModeValue("gray.500", "#ffffff");
   const cardBorder = useColorModeValue("gray.200", "#333333");
   const presetBorderColor = useColorModeValue("gray.200", "#444444");
   const presetActiveBorderColor = useColorModeValue("gray.400", "#666666");
-
+  
   const handlePresetClick = (color: string) => {
     setPrimaryColor(color);
   };
-
+  
   return (
     <Box mb={6}>
       <Text
@@ -1461,16 +1461,16 @@ function ThemeColorSettings() {
               ))}
             </HStack>
           </Box>
-
+          
           <Divider borderColor={cardBorder} />
-
+          
           <Box>
             <Text fontSize="xs" color={subLabelColor} mb={2}>
               {t("settings.appearanceSettings.customColor")}
             </Text>
             <CustomColorPicker color={config.primaryColor} onChange={setPrimaryColor} />
           </Box>
-
+          
           <HStack justify="flex-end">
             <Button
               size="xs"
@@ -2379,7 +2379,7 @@ function NetworkSettings() {
     { id: "zhihu", url: "https://www.zhihu.com/favicon.ico" },
   ];
 
-  const CUSTOM_SERVERS_KEY = "nexbox_network_custom_servers";
+  const CUSTOM_SERVERS_KEY = "luanzhi_network_custom_servers";
   const [customServers, setCustomServers] = useState<{ id: string; hostname: string; url: string }[]>(() => {
     try {
       const saved = localStorage.getItem(CUSTOM_SERVERS_KEY);

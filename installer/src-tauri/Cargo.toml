@@ -1,12 +1,12 @@
 [package]
-name = "nexbox-installer"
+name = "luanzhi-installer"
 version = "10.5.5"
 description = "乱枝工具箱安装程序"
 authors = ["ANL-694"]
 edition = "2021"
 
 [lib]
-name = "nexbox_installer_lib"
+name = "luanzhi_installer_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [profile.release]

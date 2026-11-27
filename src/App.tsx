@@ -18,7 +18,7 @@ import DeltaForcePage from "./pages/DeltaForcePage";
 import OtherGunCodePlatformsPage from "./pages/OtherGunCodePlatformsPage";
 import DeltaForceRoulettePage from "./pages/DeltaForceRoulettePage";
 import DeltaStatsPage from "./pages/DeltaStatsPage";
-import NexBoxGunCodesPage from "./pages/NexBoxGunCodesPage";
+import LuanzhiGunCodesPage from "./pages/LuanzhiGunCodesPage";
 import HarmonicaPage from "./pages/HarmonicaPage";
 import HongguoPlayerPage from "./pages/HongguoPlayerPage";
 import BuiltinToolsPage from "./pages/BuiltinToolsPage";
@@ -305,9 +305,9 @@ function App() {
                     }
                   />
                   <Route
-                    path="/delta-force/other-platforms/nexbox"
+                    path="/delta-force/other-platforms/luanzhi"
                     element={
-                      <NexBoxGunCodesPage />
+                      <LuanzhiGunCodesPage />
                     }
                   />
                   <Route

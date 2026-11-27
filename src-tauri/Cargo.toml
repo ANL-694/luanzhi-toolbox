@@ -1,5 +1,5 @@
 [package]
-name = "nexbox"
+name = "luanzhi"
 version = "10.5.5"
 description = "乱枝工具箱 - 为现代玩家打造的游戏工具箱"
 authors = ["ANL-694"]
@@ -16,7 +16,7 @@ members = ["nx-dl-engine"]
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
-name = "nexbox_lib"
+name = "luanzhi_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

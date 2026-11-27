@@ -906,7 +906,7 @@
     "title": "ディスプレイフィルター",
     "enable": "フィルターを有効化",
     "presets": "プリセット",
-    "groupNexbox": "Luanzhi Toolbox",
+    "groupLuanzhi": "Luanzhi Toolbox",
     "groupChampion": "チャンピオンチューニング",
     "shadowBoost": "シャドウブースト",
     "currentSettings": "現在の設定",

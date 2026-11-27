@@ -362,9 +362,9 @@ export function AppStartupProvider({ children }: { children: ReactNode }) {
 
       // 启动时自动启用悬浮框（仿照辅助准心：仅当用户保存过设置时触发）
       if (savedSettings) {
-        let autoOverlay = await store.get<boolean>("nexbox_auto_overlay");
+        let autoOverlay = await store.get<boolean>("luanzhi_auto_overlay");
         if (autoOverlay === null || autoOverlay === undefined) {
-          autoOverlay = localStorage.getItem("nexbox_auto_overlay") === "true";
+          autoOverlay = localStorage.getItem("luanzhi_auto_overlay") === "true";
         }
         if (autoOverlay) {
           try {
@@ -386,7 +386,7 @@ export function AppStartupProvider({ children }: { children: ReactNode }) {
   };
 
   /**
-   * 启动时恢复「灵动岛显示在桌面上」：与 nexbox_auto_overlay 同一套模式，
+   * 启动时恢复「灵动岛显示在桌面上」：与 luanzhi_auto_overlay 同一套模式，
    * 开启时让 Rust 创建常驻的透明置顶岛窗口（主窗口隐藏到托盘后仍能弹提示）。
    */
   const loadIslandExternalWindow = async () => {
@@ -394,9 +394,9 @@ export function AppStartupProvider({ children }: { children: ReactNode }) {
       // 仅主窗口执行：独立窗口（桌面岛/托盘等）都挂了本 Provider，
       // 由非主窗口对账会与主窗口互相抢同一个岛窗口（例如各自按不同时刻的 store 快照开关）
       if (getCurrentWindow().label !== "main") return;
-      let raw: unknown = await store.get<unknown>("nexbox_island_external_window");
+      let raw: unknown = await store.get<unknown>("luanzhi_island_external_window");
       if (raw === null || raw === undefined) {
-        raw = localStorage.getItem("nexbox_island_external_window");
+        raw = localStorage.getItem("luanzhi_island_external_window");
       }
       // 强制布尔化：防止旧数据里的字符串/数字被当成 truthy 误判
       const enabled = raw === true || raw === "true" || raw === 1;
@@ -465,9 +465,9 @@ export function AppStartupProvider({ children }: { children: ReactNode }) {
     try {
       const saved = await store.get<CrosshairSettings>("crosshair-settings");
       if (saved) {
-        let autoApply = await store.get<boolean>("nexbox_auto_crosshair");
+        let autoApply = await store.get<boolean>("luanzhi_auto_crosshair");
         if (autoApply === null || autoApply === undefined) {
-          autoApply = localStorage.getItem("nexbox_auto_crosshair") === "true";
+          autoApply = localStorage.getItem("luanzhi_auto_crosshair") === "true";
         }
         saved.enabled = false;
         await invoke("update_crosshair_settings", { settings: saved });
@@ -746,9 +746,9 @@ const saveOverlaySettings = async (settings: OverlaySettings) => {
           name: "filter-restore",
           fn: async () => {
             try {
-              let autoApply = await store.get<boolean>("nexbox_auto_apply");
+              let autoApply = await store.get<boolean>("luanzhi_auto_apply");
               if (autoApply === null || autoApply === undefined) {
-                autoApply = localStorage.getItem("nexbox_auto_apply") === "true";
+                autoApply = localStorage.getItem("luanzhi_auto_apply") === "true";
               }
               await invoke("restore_filter_state", { displayIndex: null, autoApply });
             } catch (e) {

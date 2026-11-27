@@ -83,27 +83,16 @@ pub struct FileEntry {
 /// Embedded payload ZIP (created by build.ps1 staging step)
 const PAYLOAD_ZIP: &[u8] = include_bytes!("../payload.zip");
 
-/// 从注册表读取已安装 NexBox 的路径（用于更新场景）
+/// 从注册表读取已安装 Luanzhi 的路径（用于更新场景）
 fn get_existing_install_path() -> Option<String> {
     let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
-    let uninstall_key_path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\NexBox";
+    let uninstall_key_path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Luanzhi";
 
     // 检查 64 位注册表视图
     if let Ok(key) = hklm.open_subkey_with_flags(uninstall_key_path, KEY_READ) {
         if let Ok(install_location) = key.get_value::<String, _>("InstallLocation") {
             let path = Path::new(&install_location);
-            if path.exists() && path.join("nexbox.exe").exists() {
-                return Some(install_location);
-            }
-        }
-    }
-
-    // 检查 32 位注册表视图 (WOW6432Node)，兼容旧版安装
-    let wow64_path = r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\NexBox";
-    if let Ok(key) = hklm.open_subkey_with_flags(wow64_path, KEY_READ) {
-        if let Ok(install_location) = key.get_value::<String, _>("InstallLocation") {
-            let path = Path::new(&install_location);
-            if path.exists() && path.join("nexbox.exe").exists() {
+            if path.exists() && path.join("luanzhi.exe").exists() {
                 return Some(install_location);
             }
         }
@@ -112,7 +101,7 @@ fn get_existing_install_path() -> Option<String> {
     None
 }
 
-/// 检测电脑上是否已安装 NexBox（注册表存在且 nexbox.exe 有效）
+/// 检测电脑上是否已安装 Luanzhi（注册表存在且 luanzhi.exe 有效）
 #[tauri::command]
 pub fn is_existing_install() -> bool {
     get_existing_install_path().is_some()
@@ -194,7 +183,7 @@ pub fn check_disk_space(path: String) -> Result<u64, String> {
 
 #[tauri::command]
 pub fn get_app_version() -> String {
-    env!("NEXBOX_APP_VERSION").to_string()
+    env!("LUANZHI_APP_VERSION").to_string()
 }
 
 #[tauri::command]
@@ -216,19 +205,19 @@ pub fn get_resource_files() -> Result<Vec<FileEntry>, String> {
     Ok(files)
 }
 
-/// 强制结束正在运行的 NexBox 本体（nexbox.exe）及其子进程。
+/// 强制结束正在运行的 Luanzhi 本体（luanzhi.exe）及其子进程。
 /// 若本体正在运行，其 exe/dll 文件被占用会导致解压失败、安装卡住，
 /// 因此安装开始前先强制结束本体，并等待其完全退出、文件句柄释放。
 fn kill_running_app() {
-    // taskkill /T 会连带结束本体的子进程树（如 NexBoxMonitor.exe）
+    // taskkill /T 会连带结束本体的子进程树（如 LuanzhiMonitor.exe）
     let _ = Command::new("taskkill")
-        .args(["/F", "/T", "/IM", "nexbox.exe"])
+        .args(["/F", "/T", "/IM", "luanzhi.exe"])
         .creation_flags(CREATE_NO_WINDOW)
         .status();
 
     // 兜底清理可能残留的监控子进程，避免其独占文件
     let _ = Command::new("taskkill")
-        .args(["/F", "/IM", "NexBoxMonitor.exe"])
+        .args(["/F", "/IM", "LuanzhiMonitor.exe"])
         .creation_flags(CREATE_NO_WINDOW)
         .status();
 
@@ -246,9 +235,6 @@ pub fn install(
     // 若本体正在运行则强制结束，避免文件被占用导致安装失败/卡住
     kill_running_app();
 
-    // Cleanup old Inno Setup artifacts before installing
-    cleanup_old_innosetup(&target);
-
     // Create target directory
     fs::create_dir_all(&target)
         .map_err(|e| format!("无法创建目标目录: {}", e))?;
@@ -257,14 +243,14 @@ pub fn install(
     extract_payload(&target)?;
 
     // Register uninstaller first (before shortcuts, so registry is always written)
-    register_uninstall(&target_dir, env!("NEXBOX_APP_VERSION"))
+    register_uninstall(&target_dir, env!("LUANZHI_APP_VERSION"))
         .map_err(|e| format!("无法注册卸载信息: {}", e))?;
 
     // Remove any existing shortcuts to avoid duplicates from old version
     delete_existing_shortcuts("乱枝工具箱");
 
     // Create Start Menu shortcut (non-fatal — installation succeeds regardless)
-    let exe_path = target.join("nexbox.exe");
+    let exe_path = target.join("luanzhi.exe");
     if let Err(e) = create_lnk_shortcut("乱枝工具箱", &exe_path, "StartMenu") {
         eprintln!("创建开始菜单快捷方式失败 (非致命): {}", e);
     }
@@ -291,9 +277,9 @@ pub fn cancel_install(target_dir: String) -> Result<(), String> {
 
 #[tauri::command]
 pub fn launch_installed_app(target_dir: String) -> Result<(), String> {
-    let exe_path = Path::new(&target_dir).join("nexbox.exe");
+    let exe_path = Path::new(&target_dir).join("luanzhi.exe");
     if !exe_path.exists() {
-        return Err("未找到 nexbox.exe".to_string());
+        return Err("未找到 luanzhi.exe".to_string());
     }
 
     Command::new(&exe_path)
@@ -401,14 +387,14 @@ fn get_common_programs_path() -> Option<String> {
 
 fn register_uninstall(install_dir: &str, version: &str) -> Result<(), String> {
     let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
-    let uninstall_path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\NexBox";
+    let uninstall_path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Luanzhi";
 
     let (key, _) = hklm
         .create_subkey(uninstall_path)
         .map_err(|e| format!("无法创建注册表键: {}", e))?;
 
-    let icon_path = format!("{}\\nexbox.exe", install_dir);
-    let uninstaller_path = format!("{}\\Uninstnexbox.exe", install_dir);
+    let icon_path = format!("{}\\luanzhi.exe", install_dir);
+    let uninstaller_path = format!("{}\\luanzhi-uninstaller.exe", install_dir);
 
     key.set_value("DisplayName", &"乱枝工具箱")
         .map_err(|e| format!("写入注册表失败: {}", e))?;
@@ -435,60 +421,6 @@ fn register_uninstall(install_dir: &str, version: &str) -> Result<(), String> {
 }
 
 // === Disk space check ===
-
-/// Remove old Inno Setup uninstaller files (unins000.exe / unins000.dat)
-/// and clean up leftover Inno Setup registry entries from the old installer
-fn cleanup_old_innosetup(target: &Path) {
-    // 1. Delete old Inno uninstaller files
-    for name in &["unins000.exe", "unins000.dat"] {
-        let path = target.join(name);
-        if path.exists() {
-            let _ = fs::remove_file(&path);
-        }
-    }
-
-    // 2. Delete old Inno Setup registry entries
-    cleanup_old_innosetup_registry();
-}
-
-/// Scan and remove old Inno Setup uninstall registry entries.
-/// Inno Setup convention: {AppId}_is1 under HKLM\...\Uninstall
-/// These leftover entries cause "ghost" entries in Apps & Features.
-fn cleanup_old_innosetup_registry() {
-    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
-
-    // Check both 64-bit and 32-bit (WOW6432Node) registry views
-    let hive_paths = [
-        r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
-        r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
-    ];
-
-    for hive in &hive_paths {
-        if let Ok(uninstall_key) = hklm.open_subkey_with_flags(hive, KEY_ALL_ACCESS) {
-            // Collect INNO _is1 keys whose DisplayName matches NexBox
-            let to_delete: Vec<String> = uninstall_key
-                .enum_keys()
-                .filter_map(|k| k.ok())
-                .filter(|k| k.ends_with("_is1"))
-                .filter(|key_name| {
-                    if let Ok(subkey) =
-                        uninstall_key.open_subkey_with_flags(key_name, KEY_READ)
-                    {
-                        if let Ok(name) = subkey.get_value::<String, _>("DisplayName") {
-                            return name.contains("新境盒")
-                                || name.to_lowercase().contains("nexbox");
-                        }
-                    }
-                    false
-                })
-                .collect();
-
-            for key_name in &to_delete {
-                let _ = uninstall_key.delete_subkey_all(key_name);
-            }
-        }
-    }
-}
 
 /// Delete existing shortcuts before creating new ones to avoid duplicates
 fn delete_existing_shortcuts(name: &str) {

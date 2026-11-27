@@ -22,18 +22,18 @@ static PENDING_INSTALL: Mutex<Option<String>> = Mutex::new(None);
 /// 取消下载标志：关闭静默更新时置位，下载循环据此中止
 static CANCEL_DOWNLOAD: AtomicBool = AtomicBool::new(false);
 
-/// 读取静默更新开关：读取 settings.json 中 nexbox_auto_update，默认开启
+/// 读取静默更新开关：读取 settings.json 中 luanzhi_auto_update，默认开启
 pub fn auto_update_enabled() -> bool {
     let Some(config_dir) = dirs::config_dir() else {
         return true;
     };
-    let settings_path = config_dir.join("NexBox").join("settings.json");
+    let settings_path = config_dir.join("Luanzhi").join("settings.json");
     let Ok(content) = std::fs::read_to_string(&settings_path) else {
         return true;
     };
     // 去空格后匹配，兼容 compact/pretty 两种 JSON 写法
     let normalized: String = content.chars().filter(|c| !c.is_whitespace()).collect();
-    if normalized.contains("\"nexbox_auto_update\":false") {
+    if normalized.contains("\"luanzhi_auto_update\":false") {
         return false;
     }
     true

@@ -29,8 +29,8 @@ import { useAdaptiveTextColor } from "@/hooks/use-adaptive-text-color";
 import { store } from "@/lib/store";
 import type { ViewItem } from "@/components/special/view-types";
 
-const STORE_KEY = "nexbox_optimize_tools_order";
-const LS_KEY = "nexbox_optimize_tools_order";
+const STORE_KEY = "luanzhi_optimize_tools_order";
+const LS_KEY = "luanzhi_optimize_tools_order";
 
 const defaultTools: ViewItem[] = [
   {
