@@ -1,6 +1,6 @@
 [package]
 name = "luanzhi-installer"
-version = "10.5.6"
+version = "10.6.0"
 description = "乱枝工具箱安装程序"
 authors = ["ANL-694"]
 edition = "2021"
