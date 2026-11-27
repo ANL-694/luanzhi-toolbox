@@ -1,30 +1,54 @@
-param()
+param([string]$ExpectedVersion = "")
 
 $ErrorActionPreference = "Stop"
 $MainProject = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $InstallerProject = $PSScriptRoot
 $UninstallerProject = Join-Path $MainProject "uninstaller"
 $PayloadZip = Join-Path $InstallerProject "src-tauri\payload.zip"
-$TempDir = "$env:TEMP\luanzhi-payload"
+$runId = [guid]::NewGuid().ToString("N")
+$TempDir = Join-Path $env:TEMP "luanzhi-payload-$runId"
+$StagedPayloadZip = "$PayloadZip.$runId.tmp"
+$mainCargo = Join-Path $MainProject "src-tauri\Cargo.toml"
 
+if (-not $ExpectedVersion) {
+    $versionMatch = [regex]::Match((Get-Content -LiteralPath $mainCargo -Raw -Encoding UTF8), '(?m)^version\s*=\s*"([^"]+)"')
+    if (-not $versionMatch.Success) { throw "Cannot read main application version from $mainCargo" }
+    $ExpectedVersion = $versionMatch.Groups[1].Value
+}
+
+function Assert-ExecutableVersion([string]$Path, [string]$Expected) {
+    $file = Get-Item -LiteralPath $Path -ErrorAction Stop
+    $versions = @($file.VersionInfo.FileVersion, $file.VersionInfo.ProductVersion) |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+        ForEach-Object { [regex]::Match($_, '^\d+\.\d+\.\d+').Value } |
+        Where-Object { $_ }
+
+    if ($Expected -notin $versions) {
+        throw "$Path version does not match expected $Expected (found: $($versions -join ', '))"
+    }
+}
+
+function Get-StreamSha256([System.IO.Stream]$Stream) {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        return [Convert]::ToHexString($sha.ComputeHash($Stream))
+    } finally {
+        $sha.Dispose()
+    }
+}
+
+try {
 & (Join-Path $MainProject "scripts\ensure-nvidia-profile-inspector.ps1")
 
 Write-Host "=== Creating payload archive ===" -ForegroundColor Cyan
 
-# Clean temp directory
-if (Test-Path $TempDir) {
-    Remove-Item "$TempDir\*" -Recurse -Force -ErrorAction SilentlyContinue
-}
 New-Item -ItemType Directory -Path $TempDir -Force | Out-Null
 
 # 1. Main exe
-$mainExe = "$MainProject\src-tauri\target\release\luanzhi.exe"
-if (Test-Path $mainExe) {
-    Copy-Item $mainExe $TempDir\
-    Write-Host "  [OK] luanzhi.exe"
-} else {
-    Write-Warning "  [WARN] luanzhi.exe not found (build main app first)"
-}
+$mainExe = Join-Path $MainProject "src-tauri\target\release\luanzhi.exe"
+Assert-ExecutableVersion $mainExe $ExpectedVersion
+Copy-Item -LiteralPath $mainExe -Destination $TempDir
+Write-Host "  [OK] luanzhi.exe ($ExpectedVersion)"
 
 # 2. Tauri runtime resources
 $appResources = "$MainProject\src-tauri\resources"
@@ -96,26 +120,56 @@ if (Test-Path $nvapiLib) {
 }
 
 # 9. Uninstaller
-$uninstExe = "$UninstallerProject\src-tauri\target\release\luanzhi-uninstaller.exe"
-if (Test-Path $uninstExe) {
-    Copy-Item $uninstExe $TempDir\
-    Write-Host "  [OK] luanzhi-uninstaller.exe"
-} else {
-    Write-Warning "  [WARN] luanzhi-uninstaller.exe not found (build uninstaller first)"
+$uninstExe = Join-Path $UninstallerProject "src-tauri\target\release\luanzhi-uninstaller.exe"
+if (-not (Test-Path -LiteralPath $uninstExe -PathType Leaf)) {
+    throw "Uninstaller executable not found: $uninstExe"
 }
+Copy-Item -LiteralPath $uninstExe -Destination $TempDir
+Write-Host "  [OK] luanzhi-uninstaller.exe"
 
 # 10. Create ZIP
 Write-Host "`nCompressing payload..." -ForegroundColor Cyan
-if (Test-Path $PayloadZip) {
-    Remove-Item $PayloadZip -Force
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::CreateFromDirectory($TempDir, $StagedPayloadZip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+
+$archive = [System.IO.Compression.ZipFile]::OpenRead($StagedPayloadZip)
+try {
+    foreach ($sourceFile in @($mainExe, $uninstExe)) {
+        $entryName = [System.IO.Path]::GetFileName($sourceFile)
+        $entry = $archive.GetEntry($entryName)
+        if ($null -eq $entry) { throw "Payload is missing required file: $entryName" }
+
+        $source = Get-Item -LiteralPath $sourceFile
+        if ($entry.Length -ne $source.Length) { throw "Payload size mismatch for $entryName" }
+
+        $sourceHash = (Get-FileHash -LiteralPath $sourceFile -Algorithm SHA256).Hash
+        $entryStream = $entry.Open()
+        try {
+            $entryHash = Get-StreamSha256 $entryStream
+        } finally {
+            $entryStream.Dispose()
+        }
+        if ($sourceHash -ne $entryHash) { throw "Payload hash mismatch for $entryName" }
+    }
+} finally {
+    $archive.Dispose()
 }
 
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-[System.IO.Compression.ZipFile]::CreateFromDirectory($TempDir, $PayloadZip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+[System.IO.File]::Move($StagedPayloadZip, $PayloadZip, $true)
 
-$zipSize = (Get-ChildItem $PayloadZip).Length
+$zipSize = (Get-Item -LiteralPath $PayloadZip).Length
 $fileCount = (Get-ChildItem $TempDir -Recurse -File | Measure-Object).Count
 Write-Host "  [DONE] $fileCount files -> payload.zip, $('{0:N1}' -f ($zipSize / 1MB)) MB" -ForegroundColor Green
-
-# Cleanup temp
-Remove-Item $TempDir -Recurse -Force -ErrorAction SilentlyContinue
+} finally {
+    $tempRoot = [System.IO.Path]::GetFullPath($env:TEMP).TrimEnd('\')
+    if (Test-Path -LiteralPath $TempDir) {
+        $resolvedTempDir = [System.IO.Path]::GetFullPath($TempDir).TrimEnd('\')
+        if ([System.IO.Path]::GetDirectoryName($resolvedTempDir) -ne $tempRoot) {
+            throw "Refusing to clean payload staging outside the temp directory: $resolvedTempDir"
+        }
+        Remove-Item -LiteralPath $resolvedTempDir -Recurse -Force
+    }
+    if (Test-Path -LiteralPath $StagedPayloadZip) {
+        Remove-Item -LiteralPath $StagedPayloadZip -Force
+    }
+}

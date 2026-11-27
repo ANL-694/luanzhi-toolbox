@@ -63,7 +63,7 @@ import { useFont } from "@/contexts/font-context";
 import { IS_STORE_BUILD } from "@/lib/build-flags";
 import { PRESET_COLORS, hexToRgba } from "@/lib/color-utils";
 import { CustomColorPicker } from "@/components/special/custom-color-picker";
-import { fetchReleaseByTag, type ReleaseInfo } from "@/lib/update-checker";
+import { CURRENT_VERSION, fetchReleaseByTag, type ReleaseInfo } from "@/lib/update-checker";
 import { LiquidGlassCard } from "@/components/special/liquid-glass-card";
 import { LiquidGlassButton } from "@/components/special/liquid-glass-button";
 import { LiquidGlassMenuItem } from "@/components/special/liquid-glass-menu-item";
@@ -2710,7 +2710,7 @@ function AboutSettings() {
   // 卡片图标底色（浅色/深色适配）
   const iconBg = useColorModeValue("#f1f2f4", "#262626");
 
-  const currentVersion = "10.6.0";
+  const currentVersion = CURRENT_VERSION.replace(/^v/, "");
   const [currentRelease, setCurrentRelease] = useState<ReleaseInfo | null>(null);
   const [isLoadingChangelog, setIsLoadingChangelog] = useState(true);
   const isDesktop = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;

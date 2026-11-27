@@ -48,6 +48,7 @@
   "btn_install": "安装",
   "btn_cancel": "取消",
   "launch_now": "立即启动",
+  "launch_failed": "启动失败，请检查安装目录和程序文件",
 
   "error_admin": "需要管理员权限才能安装",
   "error_space": "磁盘空间不足",

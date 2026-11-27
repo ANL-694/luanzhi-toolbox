@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { useState } from "react";
 
 interface FinishPageProps {
   targetDir: string;
@@ -8,6 +9,8 @@ interface FinishPageProps {
 
 export default function FinishPage({ targetDir }: FinishPageProps) {
   const { t } = useTranslation();
+  const [launchError, setLaunchError] = useState<string | null>(null);
+  const [launching, setLaunching] = useState(false);
 
   // 关闭前统一调度安装程序自删除（更新场景清理）
   const closeSelf = async () => {
@@ -20,9 +23,15 @@ export default function FinishPage({ targetDir }: FinishPageProps) {
   };
 
   const handleLaunch = async () => {
+    setLaunchError(null);
+    setLaunching(true);
     try {
       await invoke("launch_installed_app", { targetDir });
-    } catch { }
+    } catch (error) {
+      setLaunchError(String(error));
+      setLaunching(false);
+      return;
+    }
     await closeSelf();
   };
 
@@ -48,12 +57,29 @@ export default function FinishPage({ targetDir }: FinishPageProps) {
         <button
           type="button"
           className="btn-primary mode-btn"
+          disabled={launching}
           onClick={handleLaunch}
           style={{ flex: 1 }}
         >
           {t("launch_now")}
         </button>
       </div>
+      {launchError && (
+        <p
+          role="alert"
+          style={{
+            width: "100%",
+            maxWidth: 520,
+            alignSelf: "center",
+            margin: "16px 0 0",
+            color: "#ffb4ab",
+            fontSize: 13,
+            overflowWrap: "anywhere",
+          }}
+        >
+          {t("launch_failed")}: {launchError}
+        </p>
+      )}
     </div>
   );
 }

@@ -83,22 +83,58 @@ pub struct FileEntry {
 /// Embedded payload ZIP (created by build.ps1 staging step)
 const PAYLOAD_ZIP: &[u8] = include_bytes!("../payload.zip");
 
-/// 从注册表读取已安装 Luanzhi 的路径（用于更新场景）
+/// 从所有相关注册表视图读取已安装 Luanzhi 的路径（用于更新场景）
 fn get_existing_install_path() -> Option<String> {
-    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
     let uninstall_key_path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Luanzhi";
+    let registry_roots = [HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER];
+    let registry_views = [KEY_WOW64_64KEY, KEY_WOW64_32KEY];
 
-    // 检查 64 位注册表视图
-    if let Ok(key) = hklm.open_subkey_with_flags(uninstall_key_path, KEY_READ) {
-        if let Ok(install_location) = key.get_value::<String, _>("InstallLocation") {
-            let path = Path::new(&install_location);
-            if path.exists() && path.join("luanzhi.exe").exists() {
-                return Some(install_location);
+    for root in registry_roots {
+        let registry = RegKey::predef(root);
+        for view in registry_views {
+            if let Ok(key) = registry.open_subkey_with_flags(uninstall_key_path, KEY_READ | view) {
+                if let Ok(install_location) = key.get_value::<String, _>("InstallLocation") {
+                    let install_location = install_location.trim();
+                    if is_valid_install_path(install_location) {
+                        return Some(install_location.to_string());
+                    }
+                }
             }
         }
     }
 
     None
+}
+
+fn is_valid_install_path(install_location: &str) -> bool {
+    let path = Path::new(install_location);
+    path.is_dir() && path.join("luanzhi.exe").is_file()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_valid_install_path;
+    use std::fs;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn install_path_requires_the_application_executable() {
+        let unique = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("system clock should be after Unix epoch")
+            .as_nanos();
+        let path = std::env::temp_dir().join(format!(
+            "luanzhi-installer-path-test-{}-{unique}",
+            std::process::id()
+        ));
+        fs::create_dir_all(&path).expect("test install directory should be created");
+
+        assert!(!is_valid_install_path(&path.to_string_lossy()));
+        fs::write(path.join("luanzhi.exe"), b"test").expect("test executable should be created");
+        assert!(is_valid_install_path(&path.to_string_lossy()));
+
+        fs::remove_dir_all(path).expect("test install directory should be removed");
+    }
 }
 
 /// 检测电脑上是否已安装 Luanzhi（注册表存在且 luanzhi.exe 有效）
