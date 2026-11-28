@@ -1,6 +1,6 @@
 [package]
 name = "luanzhi"
-version = "10.6.0"
+version = "10.6.1"
 description = "乱枝工具箱 - 为现代玩家打造的游戏工具箱"
 authors = ["ANL-694"]
 license = "GPL-3.0"

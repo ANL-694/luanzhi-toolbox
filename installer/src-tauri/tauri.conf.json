@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "乱枝工具箱安装程序",
-  "version": "10.6.0",
+  "version": "10.6.1",
   "identifier": "com.anl694.luanzhi.installer",
   "build": {
     "frontendDist": "../dist",

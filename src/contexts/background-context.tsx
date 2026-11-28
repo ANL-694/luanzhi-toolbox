@@ -13,10 +13,11 @@ interface PresetBackground {
 }
 
 const PRESET_BACKGROUNDS: PresetBackground[] = [
-  { id: 1, name: "预设1", path: "/backgrounds/preset1.webp" },
-  { id: 2, name: "预设2", path: "/backgrounds/preset2.webp" },
-  { id: 3, name: "预设3", path: "/backgrounds/preset3.webp" },
-  { id: 4, name: "预设4", path: "/backgrounds/preset4.webp" },
+  { id: 1, name: "镜流 · 冰月", path: "/backgrounds/preset1.webp" },
+  { id: 2, name: "原有背景", path: "/backgrounds/preset2.webp" },
+  { id: 3, name: "仙舟群像", path: "/backgrounds/preset3.webp" },
+  { id: 4, name: "流萤 · 星穹", path: "/backgrounds/preset4.webp" },
+  { id: 5, name: "黑天鹅 · 星海", path: "/backgrounds/preset5.webp" },
 ];
 
 /** 灵动岛玻璃样式：real = SVG 折射的真实液态玻璃；frosted = 毛玻璃（模糊磨砂） */

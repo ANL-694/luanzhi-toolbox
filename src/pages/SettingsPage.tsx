@@ -2048,7 +2048,7 @@ function AppearanceSettings() {
 
                 {backgroundMode === "preset" && (
                   <>
-                    <HStack spacing={2} justify="flex-end">
+                    <HStack spacing={2} justify="flex-end" flexWrap="wrap">
                       {presetBackgrounds.map((preset, index) => (
                         <Box
                           key={preset.id}
